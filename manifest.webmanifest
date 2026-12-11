@@ -1,0 +1,14 @@
+{
+  "name": "一掌经卜法",
+  "short_name": "一掌经卜法",
+  "description": "一掌经排盘、单次转宫与三宫观象（iOS 液态玻璃版）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#18181A",
+  "theme_color": "#18181A",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
