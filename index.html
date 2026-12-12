@@ -583,7 +583,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;">
           <div>
             <div style="font-size:13.5px;font-weight:700;">一掌经卜法 iOS 桌面版</div>
-            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.3.1 · 后台静默更新 + 多节点检测</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.3.3 · 后台静默更新 + 多节点检测</div>
           </div>
           <button class="gbtn" style="padding:7px 12px;font-size:12px;" onclick="manualCheckPwaUpdate()">检查更新</button>
         </div>
@@ -820,15 +820,18 @@ function applyAppearance() {
   document.documentElement.style.setProperty('--card-bg', ap.isDark ? `rgba(16,36,42,${op})` : `rgba(255,255,255,${op})`);
 
   const bg = document.getElementById('backdrop-layer');
+  const scenery = document.getElementById('backdrop-scenery');
   const scrim = document.getElementById('backdrop-scrim');
   if (ap.presetId === 'custom' && ap.customImg) {
     bg.style.backgroundImage = `url(${ap.customImg})`;
     bg.style.filter = ap.glassBlur > 0.5 ? `blur(${ap.glassBlur}px)` : 'none';
+    if (scenery) scenery.style.display = 'none';
     scrim.style.background = ap.isDark ? `rgba(0,0,0,${ap.bgScrim})` : `rgba(255,255,255,${ap.bgScrim})`;
   } else {
     const p = PRESETS.find(x => x.id === ap.presetId) || PRESETS[0];
     bg.style.backgroundImage = ap.isDark ? p.darkCss : p.css;
     bg.style.filter = 'none';
+    if (scenery) scenery.style.display = 'block';
     scrim.style.background = 'transparent';
   }
   saveJSON('yzj_appearance', ap);
@@ -934,8 +937,10 @@ function drawStaticCore() {
       h += `<line x1="${(cx+(rBaguaIn+4)*Math.cos(ta)).toFixed(1)}" y1="${(cy+(rBaguaIn+4)*Math.sin(ta)).toFixed(1)}" x2="${(cx+(rManIn-4)*Math.cos(ta)).toFixed(1)}" y2="${(cy+(rManIn-4)*Math.sin(ta)).toFixed(1)}" stroke="${gold}" stroke-opacity="0.15" stroke-width="0.6"/>`;
     }
     let bars = '';
+    const midBaguaR = (rManIn + rBaguaIn) / 2;
+    const startBarY = -(midBaguaR + 6.75);
     yaos.forEach((isY, row) => {
-      const y = -(rManIn - 6.6) + row * 5.4;
+      const y = startBarY + row * 5.4;
       if (isY) bars += `<rect x="-10" y="${y}" width="20" height="2.7" rx="1.1" fill="${barCol}"/>`;
       else bars += `<rect x="-10" y="${y}" width="7.8" height="2.7" rx="1.1" fill="${barCol}"/><rect x="2.2" y="${y}" width="7.8" height="2.7" rx="1.1" fill="${barCol}"/>`;
     });
@@ -1039,87 +1044,189 @@ function getHandAngleRad() {
   return Math.PI/2 + (hrs/24)*Math.PI*2; // 上离下坎：00:00子=+90°(6点), 12:00午=-90°(12点)
 }
 
-function drawGoldCloud(ctx, x, y, scale, strokeCol) {
+function drawRuyiCloud(ctx, x, y, scale, flipX, strokeMain, strokeSub) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  ctx.strokeStyle = strokeCol;
-  ctx.lineWidth = 2.2;
+  ctx.scale(flipX ? -scale : scale, scale);
   ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // 主云头 + 飘逸卷尾
+  ctx.strokeStyle = strokeMain;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(-52, 6);
-  ctx.quadraticCurveTo(-24, 8, -4, 4);
-  ctx.quadraticCurveTo(16, 0, 34, 5);
-  ctx.quadraticCurveTo(48, 8, 58, 3);
+  ctx.moveTo(-54, 10);
+  ctx.bezierCurveTo(-36, 12, -24, 10, -16, 4);
+  ctx.bezierCurveTo(-22, -4, -14, -14, -3, -12);
+  ctx.bezierCurveTo(1, -22, 19, -22, 24, -11);
+  ctx.bezierCurveTo(34, -13, 42, -4, 36, 4);
+  ctx.bezierCurveTo(45, 5, 52, 9, 60, 8);
+  ctx.stroke();
+
+  // 内卷如意纹 + 底部细云带
+  ctx.strokeStyle = strokeSub;
+  ctx.lineWidth = 1.65;
+  ctx.beginPath();
+  ctx.moveTo(-4, -3);
+  ctx.bezierCurveTo(-8, -8, -1, -11, 3, -7);
+  ctx.bezierCurveTo(8, -13, 18, -12, 19, -4);
+  ctx.bezierCurveTo(20, 2, 12, 5, 7, 1);
+  ctx.bezierCurveTo(2, 6, -9, 7, -14, 3);
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.moveTo(-22, 4);
-  ctx.bezierCurveTo(-26, -8, -10, -13, -2, -4);
-  ctx.bezierCurveTo(4, -14, 22, -11, 20, 2);
+  ctx.moveTo(-36, 15);
+  ctx.bezierCurveTo(-14, 14, 6, 9, 26, 11);
+  ctx.bezierCurveTo(38, 12, 48, 14, 56, 12);
   ctx.stroke();
   ctx.restore();
 }
 
-function renderSceneryFrame(nowMs) {
-  const cv = document.getElementById('backdrop-scenery');
-  if (cv) {
-    const ctx = cv.getContext('2d');
-    const W = cv.width, H = cv.height;
-    ctx.clearRect(0, 0, W, H);
+function drawMistOval(ctx, cx, cy, rx, ry, rgb, alpha) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, `rgba(${rgb},${alpha})`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderAuraFrame(nowMs) {
+  const scv = document.getElementById('backdrop-scenery');
+  if (scv && scv.style.display !== 'none') {
+    const sctx = scv.getContext('2d');
+    const W = scv.width, H = scv.height;
+    sctx.clearRect(0, 0, W, H);
 
     const isDark = !!state.appearance.isDark;
-    const p = (nowMs % 38000) / 38000;
-    const wave = (p < 0.5 ? p * 2 : (1 - p) * 2) - 0.5; // -0.5 .. +0.5
-    const breath = Math.sin(p * Math.PI * 2);
+    const rad = ((nowMs % 26000) / 26000) * Math.PI * 2;
+    const s1 = Math.sin(rad), c1 = Math.cos(rad), s2 = Math.sin(rad * 2);
 
-    // 1. 顶部淡青岚气
-    ctx.fillStyle = isDark ? 'rgba(26, 82, 78, 0.18)' : 'rgba(174, 208, 196, 0.18)';
-    ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(W, 0);
-    ctx.lineTo(W, H * 0.15 + wave * 18);
-    ctx.quadraticCurveTo(W * 0.72, H * 0.20 + breath * 12, W * 0.45, H * 0.12);
-    ctx.quadraticCurveTo(W * 0.20, H * 0.06 - wave * 12, 0, H * 0.14);
-    ctx.closePath();
-    ctx.fill();
+    const fillGrad = (y0, y1, topCol, botCol, drawFn) => {
+      const g = sctx.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, topCol);
+      g.addColorStop(1, botCol);
+      sctx.fillStyle = g;
+      sctx.beginPath();
+      drawFn();
+      sctx.closePath();
+      sctx.fill();
+    };
 
-    // 2. 底部青绿水墨远山与近山（缓慢起伏）
-    ctx.fillStyle = isDark ? 'rgba(27, 87, 82, 0.24)' : 'rgba(154, 194, 180, 0.22)';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    ctx.lineTo(0, H * 0.80 + wave * 16);
-    ctx.quadraticCurveTo(W * 0.14, H * 0.72 - breath * 16, W * 0.28, H * 0.81);
-    ctx.quadraticCurveTo(W * 0.46, H * 0.86, W * 0.66, H * 0.76 + wave * 14);
-    ctx.quadraticCurveTo(W * 0.85, H * 0.68 - breath * 18, W, H * 0.79);
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
+    // 1. 上左宋韵淡青远山
+    fillGrad(
+      H * 0.15, H * 0.35,
+      isDark ? 'rgba(33,98,90,0.30)' : 'rgba(140,184,168,0.28)',
+      isDark ? 'rgba(15,36,41,0)' : 'rgba(248,246,240,0)',
+      () => {
+        sctx.moveTo(-20, H * 0.31);
+        sctx.bezierCurveTo(W * 0.04, H * 0.18 + s1 * 6, W * 0.10, H * 0.165 + s1 * 6, W * 0.17, H * 0.22);
+        sctx.bezierCurveTo(W * 0.22, H * 0.26, W * 0.27, H * 0.225 + c1 * 5, W * 0.35, H * 0.285);
+        sctx.lineTo(W * 0.35, H * 0.35);
+        sctx.lineTo(-20, H * 0.35);
+      }
+    );
+    fillGrad(
+      H * 0.20, H * 0.35,
+      isDark ? 'rgba(25,79,73,0.34)' : 'rgba(114,163,148,0.30)',
+      isDark ? 'rgba(14,33,38,0)' : 'rgba(248,246,240,0)',
+      () => {
+        sctx.moveTo(-20, H * 0.34);
+        sctx.bezierCurveTo(W * 0.03, H * 0.225 - c1 * 6, W * 0.09, H * 0.215 - c1 * 6, W * 0.16, H * 0.275);
+        sctx.bezierCurveTo(W * 0.21, H * 0.31, W * 0.26, H * 0.295, W * 0.30, H * 0.34);
+      }
+    );
 
-    ctx.fillStyle = isDark ? 'rgba(19, 65, 63, 0.32)' : 'rgba(127, 174, 160, 0.26)';
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    ctx.lineTo(0, H * 0.86 - wave * 14);
-    ctx.quadraticCurveTo(W * 0.18, H * 0.82 + wave * 18, W * 0.34, H * 0.90);
-    ctx.quadraticCurveTo(W * 0.58, H * 0.95, W * 0.78, H * 0.85 - wave * 16);
-    ctx.quadraticCurveTo(W * 0.91, H * 0.80 + breath * 12, W, H * 0.87);
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    ctx.fill();
+    // 2. 上右远峰
+    fillGrad(
+      H * 0.12, H * 0.32,
+      isDark ? 'rgba(32,95,88,0.28)' : 'rgba(139,183,167,0.26)',
+      isDark ? 'rgba(14,34,39,0)' : 'rgba(248,246,240,0)',
+      () => {
+        sctx.moveTo(W * 0.64, H * 0.28);
+        sctx.bezierCurveTo(W * 0.74, H * 0.18 - s1 * 7, W * 0.84, H * 0.135 - s1 * 7, W * 0.93, H * 0.17);
+        sctx.bezierCurveTo(W * 0.97, H * 0.185, W + 20, H * 0.16 + c1 * 4, W + 20, H * 0.20);
+        sctx.lineTo(W + 20, H * 0.32);
+        sctx.lineTo(W * 0.64, H * 0.32);
+      }
+    );
 
-    // 3. 动态鎏金祥云与洒金光点
-    const cloudStroke = isDark ? 'rgba(230, 198, 125, 0.24)' : 'rgba(196, 154, 71, 0.26)';
-    drawGoldCloud(ctx, W * 0.78 + wave * 34, H * 0.23 - breath * 8, 1.45, cloudStroke);
-    drawGoldCloud(ctx, W * 0.16 - wave * 32, H * 0.67 + breath * 10, 1.55, cloudStroke);
+    // 3. 右中下远山 + 左下重峦叠嶂 + 右下呼应低峰
+    fillGrad(
+      H * 0.55, H * 0.76,
+      isDark ? 'rgba(35,102,94,0.34)' : 'rgba(127,174,160,0.34)',
+      isDark ? 'rgba(11,25,29,0)' : 'rgba(244,239,230,0)',
+      () => {
+        sctx.moveTo(W * 0.68, H * 0.76);
+        sctx.bezierCurveTo(W * 0.77, H * 0.64 + s1 * 8, W * 0.87, H * 0.56 + s1 * 8, W * 0.94, H * 0.59);
+        sctx.bezierCurveTo(W * 0.98, H * 0.61, W + 20, H * 0.65, W + 20, H * 0.76);
+      }
+    );
+    fillGrad(
+      H * 0.78, H,
+      isDark ? 'rgba(36,105,97,0.38)' : 'rgba(124,174,160,0.38)',
+      isDark ? 'rgba(10,24,28,0.14)' : 'rgba(174,208,196,0.12)',
+      () => {
+        sctx.moveTo(-20, H);
+        sctx.lineTo(-20, H * 0.855 + c1 * 8);
+        sctx.bezierCurveTo(W * 0.06, H * 0.79 - s1 * 8, W * 0.12, H * 0.80 - s1 * 8, W * 0.19, H * 0.875);
+        sctx.bezierCurveTo(W * 0.25, H * 0.93, W * 0.34, H * 0.91 + s2 * 5, W * 0.44, H);
+      }
+    );
+    fillGrad(
+      H * 0.85, H,
+      isDark ? 'rgba(25,78,72,0.48)' : 'rgba(97,148,133,0.40)',
+      isDark ? 'rgba(8,18,22,0.24)' : 'rgba(154,194,180,0.14)',
+      () => {
+        sctx.moveTo(-20, H);
+        sctx.lineTo(-20, H * 0.905 - s1 * 6);
+        sctx.bezierCurveTo(W * 0.05, H * 0.865 + c1 * 6, W * 0.12, H * 0.875, W * 0.19, H * 0.935);
+        sctx.bezierCurveTo(W * 0.25, H * 0.975, W * 0.32, H * 0.965, W * 0.38, H);
+      }
+    );
+    fillGrad(
+      H * 0.88, H,
+      isDark ? 'rgba(26,82,76,0.38)' : 'rgba(114,163,148,0.32)',
+      isDark ? 'rgba(8,18,22,0.16)' : 'rgba(170,208,195,0.10)',
+      () => {
+        sctx.moveTo(W * 0.62, H);
+        sctx.bezierCurveTo(W * 0.72, H * 0.935 - c1 * 6, W * 0.82, H * 0.895 + s1 * 7, W * 0.91, H * 0.91);
+        sctx.bezierCurveTo(W * 0.96, H * 0.92, W + 20, H * 0.89, W + 20, H * 0.92);
+        sctx.lineTo(W + 20, H);
+      }
+    );
 
-    ctx.fillStyle = isDark ? 'rgba(243, 215, 146, 0.25)' : 'rgba(199, 157, 74, 0.28)';
+    // 4. 流动山岚雾带
+    drawMistOval(sctx, W * 0.50 + s1 * W * 0.06, H * 0.21 + c1 * 10, W * 0.46, H * 0.04, isDark ? '40,115,106' : '154,197,182', isDark ? 0.14 : 0.18);
+    drawMistOval(sctx, W * 0.48 - s1 * W * 0.07, H * 0.78 - c1 * 12, W * 0.52, H * 0.05, isDark ? '29,93,86' : '138,187,169', isDark ? 0.16 : 0.20);
+
+    // 5. 动态双线鎏金如意祥云
+    const cloudMain = isDark ? 'rgba(238,208,139,0.34)' : 'rgba(193,148,66,0.42)';
+    const cloudSub = isDark ? 'rgba(217,183,115,0.20)' : 'rgba(210,173,99,0.26)';
+    drawRuyiCloud(sctx, W * 0.80 + s1 * 32, H * 0.245 + c1 * 9, 1.80, false, cloudMain, cloudSub);
+    drawRuyiCloud(sctx, W * 0.16 - s1 * 36, H * 0.635 - c1 * 10, 1.88, true, cloudMain, cloudSub);
+    drawRuyiCloud(sctx, W * 0.14 + c1 * 24, H * 0.195 + s1 * 7, 1.22, false, cloudSub, cloudSub);
+
+    // 6. 宣纸洒金微尘
     const specks = [
-      [0.12, 0.26, 1], [0.86, 0.34, -1], [0.22, 0.56, 1],
-      [0.84, 0.62, -1], [0.68, 0.88, 1], [0.30, 0.92, -1],
+      [0.10,0.27,3.4,0.0],[0.88,0.31,2.8,1.1],[0.18,0.48,2.6,2.2],[0.86,0.54,3.6,3.0],
+      [0.14,0.72,2.8,4.1],[0.82,0.76,3.2,5.0],[0.68,0.86,3.8,1.7],[0.32,0.89,3.0,3.8],
+      [0.56,0.93,2.6,2.6],[0.76,0.15,2.8,4.6],[0.24,0.14,2.4,0.8]
     ];
-    specks.forEach(([sx, sy, dir], i) => {
-      ctx.beginPath();
-      ctx.arc(W * sx + wave * 16 * dir, H * sy + breath * (6 + i), 2.8, 0, Math.PI * 2);
-      ctx.fill();
+    const gRgb = isDark ? '246,223,158' : '197,153,68';
+    specks.forEach(([sx, sy, r, ph]) => {
+      const tw = 0.22 + 0.34 * (0.5 + 0.5 * Math.sin(rad * 2 + ph));
+      const px = W * sx + Math.sin(rad + ph) * 14;
+      const py = H * sy + Math.cos(rad + ph * 0.7) * 10;
+      sctx.fillStyle = `rgba(${gRgb},${(tw * 0.32).toFixed(2)})`;
+      sctx.beginPath(); sctx.arc(px, py, r * 1.9, 0, Math.PI * 2); sctx.fill();
+      sctx.fillStyle = `rgba(${gRgb},${tw.toFixed(2)})`;
+      sctx.beginPath(); sctx.arc(px, py, r, 0, Math.PI * 2); sctx.fill();
     });
   }
 
@@ -2031,8 +2138,8 @@ function openEventSheet() {
 }
 
 /* PWA 启动自动弹窗推送更新 + 多节点镜像更新日志兜底 + 后台切回自动检查 */
-const PWA_CURRENT_VER = '2.3.1';
-const PWA_CURRENT_BUILD = 9;
+const PWA_CURRENT_VER = '2.3.3';
+const PWA_CURRENT_BUILD = 11;
 state.bgAutoCheck = loadJSON('yzj_pwa_bg_check', true);
 state.pwaUpdatePrompted = false;
 state.latestMeta = null;
