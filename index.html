@@ -402,6 +402,7 @@
   .slider-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
   input[type=range] { width: 100%; accent-color: var(--accent-red); }
   .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .night-preset-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
   .preset-swatch {
     height: 50px; border-radius: 14px; border: 1px solid var(--divider); cursor: pointer;
     display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700;
@@ -583,7 +584,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;">
           <div>
             <div style="font-size:13.5px;font-weight:700;">一掌经卜法 iOS 桌面版</div>
-            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.3.4 · 后台静默更新 + 并行竞速检测</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.3.5 · 后台静默更新 + 并行竞速检测</div>
           </div>
           <button class="gbtn" style="padding:7px 12px;font-size:12px;" onclick="manualCheckPwaUpdate()">检查更新</button>
         </div>
@@ -620,6 +621,8 @@
         <button class="gbtn primary" style="width:100%;padding:12px;" onclick="document.getElementById('bg-file-input').click()">从相册选择自定义图片</button>
         <div style="font-size:12px;color:var(--text-muted);margin-top:12px;">内置氛围底图</div>
         <div id="preset-grid" class="preset-grid"></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:14px;">深色夜览系列（动态暗夜）</div>
+        <div id="night-preset-grid" class="night-preset-grid"></div>
       </div>
 
       <div class="glass-card" style="padding:15px;">
@@ -763,6 +766,17 @@ const PRESETS = [
   { id:'cosmos_gold', name:'古铜流金', css:'radial-gradient(circle at 82% 12%, #E8C88E 0%, transparent 48%), radial-gradient(circle at 12% 85%, #E5B4AC 0%, transparent 48%), linear-gradient(135deg, #F6F1E7, #EDE4D4, #F5EFE6)', darkCss:'radial-gradient(circle at 82% 12%, #6B4C1F 0%, transparent 48%), radial-gradient(circle at 12% 85%, #5A2522 0%, transparent 48%), linear-gradient(135deg, #131110, #1D1815, #0E0D0C)', swatch:'linear-gradient(135deg,#261E16,#7B5A28)' }
 ];
 
+const NIGHT_PRESETS = [
+  { id:'ziwei_star', name:'紫微星河', css:'radial-gradient(circle at 82% 12%, #4A317A 0%, transparent 50%), radial-gradient(circle at 16% 86%, #7A5A2B 0%, transparent 48%), linear-gradient(135deg, #090B1A, #16132E, #0A0D1E)', darkCss:'radial-gradient(circle at 82% 12%, #4A317A 0%, transparent 50%), radial-gradient(circle at 16% 86%, #7A5A2B 0%, transparent 48%), linear-gradient(135deg, #090B1A, #16132E, #0A0D1E)', swatch:'linear-gradient(135deg,#1B1438,#4A317A)' },
+  { id:'moyu_gold', name:'墨玉鎏金', css:'radial-gradient(circle at 80% 14%, #213C30 0%, transparent 50%), radial-gradient(circle at 14% 86%, #6C5425 0%, transparent 48%), linear-gradient(135deg, #090E0C, #101915, #060908)', darkCss:'radial-gradient(circle at 80% 14%, #213C30 0%, transparent 50%), radial-gradient(circle at 14% 86%, #6C5425 0%, transparent 48%), linear-gradient(135deg, #090E0C, #101915, #060908)', swatch:'linear-gradient(135deg,#0A120E,#6B5324)' },
+  { id:'cinnabar_night', name:'朱砂暗夜', css:'radial-gradient(circle at 82% 14%, #5E1B1A 0%, transparent 50%), radial-gradient(circle at 14% 86%, #6B481F 0%, transparent 48%), linear-gradient(135deg, #170809, #240D0E, #100506)', darkCss:'radial-gradient(circle at 82% 14%, #5E1B1A 0%, transparent 50%), radial-gradient(circle at 14% 86%, #6B481F 0%, transparent 48%), linear-gradient(135deg, #170809, #240D0E, #100506)', swatch:'linear-gradient(135deg,#240B0C,#6D2321)' },
+  { id:'canghai_moon', name:'沧海明月', css:'radial-gradient(circle at 80% 12%, #1B5570 0%, transparent 50%), radial-gradient(circle at 16% 86%, #6E5C34 0%, transparent 48%), linear-gradient(135deg, #07141F, #0E2738, #06111B)', darkCss:'radial-gradient(circle at 80% 12%, #1B5570 0%, transparent 50%), radial-gradient(circle at 16% 86%, #6E5C34 0%, transparent 48%), linear-gradient(135deg, #07141F, #0E2738, #06111B)', swatch:'linear-gradient(135deg,#081926,#1D4F68)' },
+  { id:'youlan_bronze', name:'幽兰古铜', css:'radial-gradient(circle at 82% 14%, #6A4E24 0%, transparent 50%), radial-gradient(circle at 14% 86%, #473218 0%, transparent 48%), linear-gradient(135deg, #15100B, #211810, #0E0A07)', darkCss:'radial-gradient(circle at 82% 14%, #6A4E24 0%, transparent 50%), radial-gradient(circle at 14% 86%, #473218 0%, transparent 48%), linear-gradient(135deg, #15100B, #211810, #0E0A07)', swatch:'linear-gradient(135deg,#1B140C,#6B4F24)' }
+];
+
+const ALL_PRESETS = [...PRESETS, ...NIGHT_PRESETS];
+const DARK_ONLY_PRESET_IDS = new Set(['obsidian_night', 'ziwei_star', 'moyu_gold', 'cinnabar_night', 'canghai_moon', 'youlan_bronze']);
+
 const state = {
   view: 'cast',
   prevView: 'cast',
@@ -828,7 +842,7 @@ function applyAppearance() {
     if (scenery) scenery.style.display = 'none';
     scrim.style.background = ap.isDark ? `rgba(0,0,0,${ap.bgScrim})` : `rgba(255,255,255,${ap.bgScrim})`;
   } else {
-    const p = PRESETS.find(x => x.id === ap.presetId) || PRESETS[0];
+    const p = ALL_PRESETS.find(x => x.id === ap.presetId) || PRESETS[0];
     bg.style.backgroundImage = ap.isDark ? p.darkCss : p.css;
     bg.style.filter = 'none';
     if (scenery) scenery.style.display = 'block';
@@ -1096,6 +1110,162 @@ function drawMistOval(ctx, cx, cy, rx, ry, rgb, alpha) {
   ctx.restore();
 }
 
+function drawCornerAstrolabe(ctx, cx, cy, r, rot, strokeCol, lw = 1.6) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = lw;
+  [1, 0.78, 0.56].forEach(k => {
+    ctx.beginPath(); ctx.arc(0, 0, r * k, 0, Math.PI * 2); ctx.stroke();
+  });
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.56 * Math.cos(a), r * 0.56 * Math.sin(a));
+    ctx.lineTo(r * Math.cos(a), r * Math.sin(a));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function paintNightBackdrop(sctx, W, H, presetId, rad, s1, c1) {
+  if (presetId === 'ziwei_star') {
+    sctx.save();
+    sctx.translate(W * 0.50, H * 0.44);
+    sctx.rotate(-0.52);
+    sctx.scale(1, (H * 0.28) / (W * 1.45));
+    const ng = sctx.createRadialGradient(s1 * 24, c1 * 12, 0, s1 * 24, c1 * 12, W * 0.72);
+    ng.addColorStop(0, 'rgba(123,87,168,0.24)');
+    ng.addColorStop(0.5, 'rgba(216,176,112,0.10)');
+    ng.addColorStop(1, 'rgba(20,17,43,0)');
+    sctx.fillStyle = ng;
+    sctx.beginPath(); sctx.arc(s1 * 24, c1 * 12, W * 0.72, 0, Math.PI * 2); sctx.fill();
+    sctx.restore();
+
+    drawCornerAstrolabe(sctx, W * 0.06, H * 0.05, W * 0.34, rad * 0.25, 'rgba(230,200,132,0.20)');
+    drawCornerAstrolabe(sctx, W * 0.94, H * 0.95, W * 0.36, -rad * 0.25, 'rgba(230,200,132,0.20)');
+
+    const topPts = [[0.14,0.17],[0.24,0.14],[0.36,0.155],[0.72,0.11],[0.83,0.14],[0.89,0.19]].map(([x,y])=>[W*x,H*y]);
+    const botPts = [[0.11,0.80],[0.22,0.86],[0.35,0.84],[0.68,0.88],[0.79,0.84],[0.88,0.89]].map(([x,y])=>[W*x,H*y]);
+    sctx.strokeStyle = 'rgba(243,215,146,0.30)'; sctx.lineWidth = 1.7;
+    const link = (arr, a, b) => { sctx.beginPath(); sctx.moveTo(arr[a][0], arr[a][1]); sctx.lineTo(arr[b][0], arr[b][1]); sctx.stroke(); };
+    link(topPts,0,1); link(topPts,1,2); link(topPts,3,4); link(topPts,4,5);
+    link(botPts,0,1); link(botPts,1,2); link(botPts,3,4); link(botPts,4,5);
+    [...topPts, ...botPts].forEach(([px,py]) => {
+      sctx.fillStyle = 'rgba(255,234,176,0.22)'; sctx.beginPath(); sctx.arc(px, py, 7.2, 0, Math.PI*2); sctx.fill();
+      sctx.fillStyle = 'rgba(255,244,210,0.82)'; sctx.beginPath(); sctx.arc(px, py, 3.4, 0, Math.PI*2); sctx.fill();
+    });
+    const stars = [
+      [0.18,0.28,2.5,0.2],[0.85,0.26,2.8,1.3],[0.09,0.44,2.3,2.5],[0.91,0.48,2.7,3.6],
+      [0.16,0.66,2.8,4.7],[0.84,0.68,2.5,5.4],[0.45,0.10,2.3,1.9],[0.56,0.91,2.7,3.1],
+      [0.31,0.92,2.1,4.2],[0.65,0.18,2.3,0.9],[0.28,0.74,2.5,2.8],[0.74,0.76,2.3,5.1]
+    ];
+    stars.forEach(([sx,sy,r,ph]) => {
+      const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(rad * 2 + ph));
+      sctx.fillStyle = `rgba(255,231,163,${(tw*0.25).toFixed(2)})`;
+      sctx.beginPath(); sctx.arc(W*sx, H*sy, r*2.1, 0, Math.PI*2); sctx.fill();
+      sctx.fillStyle = `rgba(255,246,214,${tw.toFixed(2)})`;
+      sctx.beginPath(); sctx.arc(W*sx, H*sy, r, 0, Math.PI*2); sctx.fill();
+    });
+    return true;
+  }
+
+  if (presetId === 'moyu_gold') {
+    const sh = 0.30 + 0.18 * (0.5 + 0.5 * Math.sin(rad * 2));
+    drawMistOval(sctx, W * 0.25 + s1 * 20, H * 0.28, W * 0.38, H * 0.12, '31,66,53', 0.16);
+    drawMistOval(sctx, W * 0.76 - s1 * 20, H * 0.75, W * 0.40, H * 0.13, '27,58,46', 0.15);
+    const drawVein = (fn, main) => {
+      sctx.lineCap = 'round';
+      if (main) {
+        sctx.strokeStyle = `rgba(243,215,146,${(sh*0.35).toFixed(2)})`; sctx.lineWidth = 8.0;
+        sctx.beginPath(); fn(); sctx.stroke();
+        sctx.strokeStyle = `rgba(217,178,98,${sh.toFixed(2)})`; sctx.lineWidth = 3.0;
+        sctx.beginPath(); fn(); sctx.stroke();
+      } else {
+        sctx.strokeStyle = `rgba(197,155,73,${(sh*0.65).toFixed(2)})`; sctx.lineWidth = 1.6;
+        sctx.beginPath(); fn(); sctx.stroke();
+      }
+    };
+    drawVein(() => { sctx.moveTo(-20, H*0.24); sctx.bezierCurveTo(W*0.16, H*0.18+s1*6, W*0.28, H*0.12, W*0.44, -20); }, true);
+    drawVein(() => { sctx.moveTo(W*0.18, H*0.165); sctx.bezierCurveTo(W*0.28, H*0.22, W*0.34, H*0.26, W*0.48, H*0.29); }, false);
+    drawVein(() => { sctx.moveTo(W*0.56, H+20); sctx.bezierCurveTo(W*0.72, H*0.88-c1*6, W*0.84, H*0.81, W+20, H*0.70); }, true);
+    drawVein(() => { sctx.moveTo(W*0.76, H*0.86); sctx.bezierCurveTo(W*0.64, H*0.80, W*0.56, H*0.76, W*0.42, H*0.74); }, false);
+    drawRuyiCloud(sctx, W*0.80 + s1*24, H*0.14 + c1*7, 1.68, false, 'rgba(229,196,120,0.30)', 'rgba(184,146,70,0.18)');
+    drawRuyiCloud(sctx, W*0.18 - s1*28, H*0.84 - c1*8, 1.76, true, 'rgba(229,196,120,0.30)', 'rgba(184,146,70,0.18)');
+    return true;
+  }
+
+  if (presetId === 'cinnabar_night') {
+    const pad = 26, corner = 50;
+    sctx.strokeStyle = 'rgba(168,66,59,0.34)'; sctx.lineWidth = 2.0;
+    sctx.strokeRect(pad, pad, W - pad*2, H - pad*2);
+    sctx.strokeStyle = 'rgba(168,66,59,0.18)'; sctx.lineWidth = 1.3;
+    sctx.strokeRect(pad+8, pad+8, W - (pad+8)*2, H - (pad+8)*2);
+    sctx.strokeStyle = 'rgba(168,66,59,0.34)'; sctx.lineWidth = 2.0;
+    const fret = (x, y, sx, sy) => {
+      sctx.beginPath();
+      sctx.moveTo(x, y + sy*corner); sctx.lineTo(x + sx*22, y + sy*corner);
+      sctx.lineTo(x + sx*22, y + sy*22); sctx.lineTo(x + sx*corner, y + sy*22);
+      sctx.lineTo(x + sx*corner, y); sctx.stroke();
+    };
+    fret(pad, pad, 1, 1); fret(W-pad, pad, -1, 1); fret(pad, H-pad, 1, -1); fret(W-pad, H-pad, -1, -1);
+    drawRuyiCloud(sctx, W*0.18 + s1*24, H*0.18 + c1*7, 1.72, true, 'rgba(217,175,98,0.36)', 'rgba(181,74,66,0.34)');
+    drawRuyiCloud(sctx, W*0.82 - s1*24, H*0.25 - c1*6, 1.34, false, 'rgba(217,175,98,0.26)', 'rgba(181,74,66,0.24)');
+    drawRuyiCloud(sctx, W*0.80 - s1*28, H*0.82 + c1*8, 1.80, false, 'rgba(217,175,98,0.36)', 'rgba(181,74,66,0.34)');
+    drawRuyiCloud(sctx, W*0.16 + c1*20, H*0.74 - s1*6, 1.30, true, 'rgba(217,175,98,0.24)', 'rgba(181,74,66,0.22)');
+    return true;
+  }
+
+  if (presetId === 'canghai_moon') {
+    const mx = W*0.50, my = H*0.24, mr = W*0.28;
+    const mg = sctx.createRadialGradient(mx, my, 0, mx, my, mr*1.18);
+    mg.addColorStop(0, `rgba(235,210,153,${(0.09+0.03*s1).toFixed(3)})`);
+    mg.addColorStop(1, 'rgba(14,39,56,0)');
+    sctx.fillStyle = mg; sctx.beginPath(); sctx.arc(mx, my, mr*1.18, 0, Math.PI*2); sctx.fill();
+    sctx.strokeStyle = `rgba(243,221,162,${(0.42+0.10*c1).toFixed(2)})`; sctx.lineWidth = 3.0; sctx.lineCap = 'round';
+    sctx.beginPath(); sctx.arc(mx, my, mr, -Math.PI*0.82, -Math.PI*0.18); sctx.stroke();
+
+    drawMistOval(sctx, W*0.48 + s1*W*0.08, H*0.83, W*0.58, H*0.07, '138,181,194', 0.14);
+
+    const fills = ['rgba(13,43,62,0.72)', 'rgba(10,34,51,0.72)', 'rgba(7,25,38,0.72)'];
+    for (let layer = 0; layer < 3; layer++) {
+      const baseY = H * (0.875 + layer * 0.038);
+      const amp = 14 - layer * 2.2;
+      const shift = rad + layer * 1.4;
+      sctx.beginPath(); sctx.moveTo(-20, H+20); sctx.lineTo(-20, baseY);
+      for (let i = 0; i <= 28; i++) {
+        const x = -20 + (W + 40) * (i / 28);
+        const y = baseY + Math.sin(i*0.55 + shift)*amp + Math.cos(i*1.1 - shift*0.7)*(amp*0.35);
+        sctx.lineTo(x, y);
+      }
+      sctx.lineTo(W+20, H+20); sctx.closePath();
+      sctx.fillStyle = fills[layer]; sctx.fill();
+
+      sctx.beginPath();
+      for (let i = 0; i <= 28; i++) {
+        const x = -20 + (W + 40) * (i / 28);
+        const y = baseY + Math.sin(i*0.55 + shift)*amp + Math.cos(i*1.1 - shift*0.7)*(amp*0.35);
+        if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+      }
+      sctx.strokeStyle = `rgba(230,200,132,${(0.34 - layer*0.06).toFixed(2)})`;
+      sctx.lineWidth = 2.2; sctx.stroke();
+    }
+    return true;
+  }
+
+  if (presetId === 'youlan_bronze') {
+    drawCornerAstrolabe(sctx, W*0.96, H*0.06, W*0.38, rad*0.22, 'rgba(207,168,98,0.24)', 1.8);
+    drawCornerAstrolabe(sctx, W*0.04, H*0.94, W*0.38, -rad*0.22, 'rgba(207,168,98,0.24)', 1.8);
+    drawMistOval(sctx, W*0.22 + s1*28, H*0.22, W*0.31, H*0.07, '140,105,50', 0.13);
+    drawMistOval(sctx, W*0.78 - s1*28, H*0.78, W*0.32, H*0.075, '140,105,50', 0.13);
+    drawRuyiCloud(sctx, W*0.20 + s1*24, H*0.21 + c1*6, 1.56, true, 'rgba(212,173,98,0.26)', 'rgba(166,128,59,0.16)');
+    drawRuyiCloud(sctx, W*0.80 - s1*24, H*0.79 - c1*6, 1.64, false, 'rgba(212,173,98,0.26)', 'rgba(166,128,59,0.16)');
+    return true;
+  }
+  return false;
+}
+
 function renderAuraFrame(nowMs) {
   const scv = document.getElementById('backdrop-scenery');
   if (scv && scv.style.display !== 'none') {
@@ -1107,6 +1277,7 @@ function renderAuraFrame(nowMs) {
     const rad = ((nowMs % 26000) / 26000) * Math.PI * 2;
     const s1 = Math.sin(rad), c1 = Math.cos(rad), s2 = Math.sin(rad * 2);
 
+    if (!paintNightBackdrop(sctx, W, H, state.appearance.presetId, rad, s1, c1)) {
     const fillGrad = (y0, y1, topCol, botCol, drawFn) => {
       const g = sctx.createLinearGradient(0, y0, 0, y1);
       g.addColorStop(0, topCol);
@@ -1228,6 +1399,7 @@ function renderAuraFrame(nowMs) {
       sctx.fillStyle = `rgba(${gRgb},${tw.toFixed(2)})`;
       sctx.beginPath(); sctx.arc(px, py, r, 0, Math.PI * 2); sctx.fill();
     });
+    }
   }
 
   if (state.view === 'cast') {
@@ -1908,16 +2080,33 @@ function renderSettings() {
       <div class="preset-swatch ${ap.presetId===p.id?'sel':''}" style="background:${p.swatch};">${ap.presetId===p.id?'✓':''}</div>
       <div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${p.name}</div>
     </div>`).join('');
+
+  const ng = document.getElementById('night-preset-grid');
+  if (ng) {
+    ng.innerHTML = NIGHT_PRESETS.map(p => `
+      <div style="text-align:center;" onclick="selectPreset('${p.id}')">
+        <div class="preset-swatch ${ap.presetId===p.id?'sel':''}" style="background:${p.swatch};height:48px;border-radius:12px;">${ap.presetId===p.id?'✓':''}</div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+      </div>`).join('');
+  }
 }
 
 function setDark(v) {
   state.appearance.isDark = v;
-  if (state.appearance.presetId !== 'custom') state.appearance.presetId = v ? 'obsidian_night' : 'liquid_day';
+  if (state.appearance.presetId !== 'custom') {
+    if (v) {
+      if (!DARK_ONLY_PRESET_IDS.has(state.appearance.presetId)) {
+        state.appearance.presetId = 'obsidian_night';
+      }
+    } else {
+      state.appearance.presetId = 'liquid_day';
+    }
+  }
   applyAppearance();
 }
 function selectPreset(id) {
   state.appearance.presetId = id;
-  if (id === 'obsidian_night') state.appearance.isDark = true;
+  if (DARK_ONLY_PRESET_IDS.has(id)) state.appearance.isDark = true;
   if (id === 'liquid_day') state.appearance.isDark = false;
   applyAppearance();
 }
@@ -2138,8 +2327,8 @@ function openEventSheet() {
 }
 
 /* PWA 启动自动弹窗推送更新 + 多节点并行竞速检测 + 后台切回自动检查 */
-const PWA_CURRENT_VER = '2.3.4';
-const PWA_CURRENT_BUILD = 12;
+const PWA_CURRENT_VER = '2.3.5';
+const PWA_CURRENT_BUILD = 13;
 state.bgAutoCheck = loadJSON('yzj_pwa_bg_check', true);
 state.pwaUpdatePrompted = false;
 state.latestMeta = null;
