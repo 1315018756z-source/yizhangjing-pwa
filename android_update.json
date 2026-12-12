@@ -1,8 +1,14 @@
 {
-  "version": "2.3.0",
-  "buildNumber": 8,
-  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.0/yizhangjing-v2.3.0-arm64.apk",
-  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.3.0",
-  "changelog": "v2.3.0：白底青玉鎏金 / 玄青暗金双态放大罗盘（上离下坎）、48珠金环与雕花青玉太极、28星宿顺转+外围星象逆转变形、手动排盘纯地支顺延弹窗、历史时间起卦、排盘紧凑竖排四柱纳音与所问何事无光标弹窗编辑。",
-  "updatedAt": "2026-12-12T04:43:50Z"
+  "version": "2.3.1",
+  "buildNumber": 9,
+  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.1/yizhangjing-v2.3.1-arm64.apk",
+  "mirrorUrls": [
+    "https://ghfast.top/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.1/yizhangjing-v2.3.1-arm64.apk",
+    "https://gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.1/yizhangjing-v2.3.1-arm64.apk",
+    "https://hk.gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.1/yizhangjing-v2.3.1-arm64.apk",
+    "https://ghproxy.net/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.1/yizhangjing-v2.3.1-arm64.apk"
+  ],
+  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.3.1",
+  "changelog": "v2.3.1：新增启动自动弹窗推送更新、多节点国内镜像下载兜底、后台定时检测新版与 Wi-Fi 静默预下载（支持转入后台下载及通知栏实时进度）；苹果桌面版同步支持后台静默拉取新版并自动弹窗更新。",
+  "updatedAt": "2026-12-12T05:03:26Z"
 }
