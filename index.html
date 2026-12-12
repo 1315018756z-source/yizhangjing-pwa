@@ -69,7 +69,11 @@
     background-size: cover; background-position: center;
     transform: translateZ(0);
   }
-  #backdrop-scrim { position: absolute; inset: 0; pointer-events: none; }
+  #backdrop-scenery {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  #backdrop-scrim { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 
   #app {
     position: relative; z-index: 1; height: 100%; width: 100%;
@@ -408,6 +412,7 @@
 <body>
 <div id="backdrop-wrap">
   <div id="backdrop-layer"></div>
+  <canvas id="backdrop-scenery" width="750" height="1624"></canvas>
   <div id="backdrop-scrim"></div>
 </div>
 <div id="update-banner" onclick="applyPwaUpdate()">发现新版本，点击立即刷新</div>
@@ -930,11 +935,10 @@ function drawStaticCore() {
     }
     let bars = '';
     yaos.forEach((isY, row) => {
-      const y = -(rManIn - 5.2) + row * 5.2;
+      const y = -(rManIn - 6.6) + row * 5.4;
       if (isY) bars += `<rect x="-10" y="${y}" width="20" height="2.7" rx="1.1" fill="${barCol}"/>`;
       else bars += `<rect x="-10" y="${y}" width="7.8" height="2.7" rx="1.1" fill="${barCol}"/><rect x="2.2" y="${y}" width="7.8" height="2.7" rx="1.1" fill="${barCol}"/>`;
     });
-    bars += `<text x="0" y="${-(rBaguaIn + 3.2)}" text-anchor="middle" font-size="11" font-weight="700" fill="${nameCol}">${name}</text>`;
     h += `<g transform="translate(${cx},${cy}) rotate(${deg})">${bars}</g>`;
   });
 
@@ -1035,7 +1039,90 @@ function getHandAngleRad() {
   return Math.PI/2 + (hrs/24)*Math.PI*2; // 上离下坎：00:00子=+90°(6点), 12:00午=-90°(12点)
 }
 
-function renderAuraFrame(nowMs) {
+function drawGoldCloud(ctx, x, y, scale, strokeCol) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-52, 6);
+  ctx.quadraticCurveTo(-24, 8, -4, 4);
+  ctx.quadraticCurveTo(16, 0, 34, 5);
+  ctx.quadraticCurveTo(48, 8, 58, 3);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-22, 4);
+  ctx.bezierCurveTo(-26, -8, -10, -13, -2, -4);
+  ctx.bezierCurveTo(4, -14, 22, -11, 20, 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderSceneryFrame(nowMs) {
+  const cv = document.getElementById('backdrop-scenery');
+  if (cv) {
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const isDark = !!state.appearance.isDark;
+    const p = (nowMs % 38000) / 38000;
+    const wave = (p < 0.5 ? p * 2 : (1 - p) * 2) - 0.5; // -0.5 .. +0.5
+    const breath = Math.sin(p * Math.PI * 2);
+
+    // 1. 顶部淡青岚气
+    ctx.fillStyle = isDark ? 'rgba(26, 82, 78, 0.18)' : 'rgba(174, 208, 196, 0.18)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W, 0);
+    ctx.lineTo(W, H * 0.15 + wave * 18);
+    ctx.quadraticCurveTo(W * 0.72, H * 0.20 + breath * 12, W * 0.45, H * 0.12);
+    ctx.quadraticCurveTo(W * 0.20, H * 0.06 - wave * 12, 0, H * 0.14);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. 底部青绿水墨远山与近山（缓慢起伏）
+    ctx.fillStyle = isDark ? 'rgba(27, 87, 82, 0.24)' : 'rgba(154, 194, 180, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H * 0.80 + wave * 16);
+    ctx.quadraticCurveTo(W * 0.14, H * 0.72 - breath * 16, W * 0.28, H * 0.81);
+    ctx.quadraticCurveTo(W * 0.46, H * 0.86, W * 0.66, H * 0.76 + wave * 14);
+    ctx.quadraticCurveTo(W * 0.85, H * 0.68 - breath * 18, W, H * 0.79);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = isDark ? 'rgba(19, 65, 63, 0.32)' : 'rgba(127, 174, 160, 0.26)';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H * 0.86 - wave * 14);
+    ctx.quadraticCurveTo(W * 0.18, H * 0.82 + wave * 18, W * 0.34, H * 0.90);
+    ctx.quadraticCurveTo(W * 0.58, H * 0.95, W * 0.78, H * 0.85 - wave * 16);
+    ctx.quadraticCurveTo(W * 0.91, H * 0.80 + breath * 12, W, H * 0.87);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. 动态鎏金祥云与洒金光点
+    const cloudStroke = isDark ? 'rgba(230, 198, 125, 0.24)' : 'rgba(196, 154, 71, 0.26)';
+    drawGoldCloud(ctx, W * 0.78 + wave * 34, H * 0.23 - breath * 8, 1.45, cloudStroke);
+    drawGoldCloud(ctx, W * 0.16 - wave * 32, H * 0.67 + breath * 10, 1.55, cloudStroke);
+
+    ctx.fillStyle = isDark ? 'rgba(243, 215, 146, 0.25)' : 'rgba(199, 157, 74, 0.28)';
+    const specks = [
+      [0.12, 0.26, 1], [0.86, 0.34, -1], [0.22, 0.56, 1],
+      [0.84, 0.62, -1], [0.68, 0.88, 1], [0.30, 0.92, -1],
+    ];
+    specks.forEach(([sx, sy, dir], i) => {
+      ctx.beginPath();
+      ctx.arc(W * sx + wave * 16 * dir, H * sy + breath * (6 + i), 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
   if (state.view === 'cast') {
     const cv = document.getElementById('aura-canvas');
     const ctx = cv.getContext('2d');
