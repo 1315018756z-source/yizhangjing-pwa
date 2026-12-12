@@ -1,8 +1,8 @@
 {
-  "version": "2.2.0",
-  "buildNumber": 7,
-  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.2.0/yizhangjing-v2.2.0-arm64.apk",
-  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.2.0",
-  "changelog": "白底二十八星宿后天八卦实时时钟（上北下南子在顶）、手动排盘、排盘标题直接点击编辑、公历干支与一键复制、应验复盘覆盖保存、应用内一键检测覆盖更新。",
-  "updatedAt": "2026-12-12T03:38:47Z"
+  "version": "2.3.0",
+  "buildNumber": 8,
+  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.0/yizhangjing-v2.3.0-arm64.apk",
+  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.3.0",
+  "changelog": "v2.3.0：白底青玉鎏金 / 玄青暗金双态放大罗盘（上离下坎）、48珠金环与雕花青玉太极、28星宿顺转+外围星象逆转变形、手动排盘纯地支顺延弹窗、历史时间起卦、排盘紧凑竖排四柱纳音与所问何事无光标弹窗编辑。",
+  "updatedAt": "2026-12-12T04:43:50Z"
 }
