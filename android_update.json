@@ -1,14 +1,14 @@
 {
-  "version": "2.3.5",
-  "buildNumber": 13,
-  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.5/yizhangjing-v2.3.5-arm64.apk",
+  "version": "2.3.6",
+  "buildNumber": 14,
+  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.6/yizhangjing-v2.3.6-arm64.apk",
   "mirrorUrls": [
-    "https://hk.gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.5/yizhangjing-v2.3.5-arm64.apk",
-    "https://gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.5/yizhangjing-v2.3.5-arm64.apk",
-    "https://ghproxy.net/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.5/yizhangjing-v2.3.5-arm64.apk",
-    "https://ghfast.top/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.5/yizhangjing-v2.3.5-arm64.apk"
+    "https://hk.gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.6/yizhangjing-v2.3.6-arm64.apk",
+    "https://gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.6/yizhangjing-v2.3.6-arm64.apk",
+    "https://ghproxy.net/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.6/yizhangjing-v2.3.6-arm64.apk",
+    "https://ghfast.top/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.6/yizhangjing-v2.3.6-arm64.apk"
   ],
-  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.3.5",
-  "changelog": "v2.3.5：新增「深色夜览系列」5 套动态国风背景（紫微星河、墨玉鎏金、朱砂暗夜、沧海明月、幽兰古铜），每套配备专属星轨、金脉、回纹祥云、海浪明月与浑仪动态特效，安卓与苹果桌面版同步上线。",
-  "updatedAt": "2026-12-12T13:12:20Z"
+  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.3.6",
+  "changelog": "v2.3.6：新增极简素白玄韵动态背景「浑天青岚」「玄墨飞白」；全面升级全部 11 套预设底图及相册自定义图片为全屏沉浸式动态画布（全屏流动光晕、云岚星尘、丝滑呼吸微移与全面屏边到边沉浸渲染），安卓与苹果桌面版同步上线。",
+  "updatedAt": "2026-12-12T13:27:31Z"
 }
