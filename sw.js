@@ -1,4 +1,4 @@
-const CACHE = 'yizhangjing-pwa-v2.2.0';
+const CACHE = 'yizhangjing-pwa-v2.3.0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
