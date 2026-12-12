@@ -65,9 +65,16 @@
 
   #backdrop-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
   #backdrop-layer {
-    position: absolute; inset: -24px;
+    position: absolute; inset: -36px;
     background-size: cover; background-position: center;
-    transform: translateZ(0);
+    transform: translate3d(0,0,0) scale(1.06);
+    animation: backdrop-drift 28s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes backdrop-drift {
+    0%   { transform: translate3d(-12px, -8px, 0) scale(1.05); }
+    50%  { transform: translate3d(12px, 6px, 0) scale(1.10); }
+    100% { transform: translate3d(-6px, 10px, 0) scale(1.06); }
   }
   #backdrop-scenery {
     position: fixed; inset: 0; width: 100%; height: 100%;
@@ -402,6 +409,7 @@
   .slider-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
   input[type=range] { width: 100%; accent-color: var(--accent-red); }
   .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .white-preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
   .night-preset-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
   .preset-swatch {
     height: 50px; border-radius: 14px; border: 1px solid var(--divider); cursor: pointer;
@@ -584,7 +592,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;">
           <div>
             <div style="font-size:13.5px;font-weight:700;">一掌经卜法 iOS 桌面版</div>
-            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.3.5 · 后台静默更新 + 并行竞速检测</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.3.6 · 后台静默更新 + 并行竞速检测</div>
           </div>
           <button class="gbtn" style="padding:7px 12px;font-size:12px;" onclick="manualCheckPwaUpdate()">检查更新</button>
         </div>
@@ -621,7 +629,9 @@
         <button class="gbtn primary" style="width:100%;padding:12px;" onclick="document.getElementById('bg-file-input').click()">从相册选择自定义图片</button>
         <div style="font-size:12px;color:var(--text-muted);margin-top:12px;">内置氛围底图</div>
         <div id="preset-grid" class="preset-grid"></div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:14px;">深色夜览系列（动态暗夜）</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:14px;">极简素白系列（全屏动态玄韵）</div>
+        <div id="white-preset-grid" class="white-preset-grid"></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:14px;">深色夜览系列（全屏动态暗夜）</div>
         <div id="night-preset-grid" class="night-preset-grid"></div>
       </div>
 
@@ -774,7 +784,13 @@ const NIGHT_PRESETS = [
   { id:'youlan_bronze', name:'幽兰古铜', css:'radial-gradient(circle at 82% 14%, #6A4E24 0%, transparent 50%), radial-gradient(circle at 14% 86%, #473218 0%, transparent 48%), linear-gradient(135deg, #15100B, #211810, #0E0A07)', darkCss:'radial-gradient(circle at 82% 14%, #6A4E24 0%, transparent 50%), radial-gradient(circle at 14% 86%, #473218 0%, transparent 48%), linear-gradient(135deg, #15100B, #211810, #0E0A07)', swatch:'linear-gradient(135deg,#1B140C,#6B4F24)' }
 ];
 
-const ALL_PRESETS = [...PRESETS, ...NIGHT_PRESETS];
+const MINIMAL_WHITE_PRESETS = [
+  { id:'huntian_qinglan', name:'浑天青岚', css:'radial-gradient(circle at 80% 14%, #C4E4DA 0%, transparent 52%), radial-gradient(circle at 18% 84%, #D5EBE4 0%, transparent 52%), linear-gradient(135deg, #F7FBFA, #F2F8F6, #F8FCFB)', darkCss:'radial-gradient(circle at 80% 14%, #C4E4DA 0%, transparent 52%), radial-gradient(circle at 18% 84%, #D5EBE4 0%, transparent 52%), linear-gradient(135deg, #F7FBFA, #F2F8F6, #F8FCFB)', swatch:'linear-gradient(135deg,#F6FBFA,#CDE6DE)' },
+  { id:'xuanmo_feibai', name:'玄墨飞白', css:'radial-gradient(circle at 18% 18%, #E3E7E8 0%, transparent 50%), radial-gradient(circle at 82% 84%, #EAE8E4 0%, transparent 50%), linear-gradient(135deg, #FFFFFF, #FAFAFA, #F6F6F4)', darkCss:'radial-gradient(circle at 18% 18%, #E3E7E8 0%, transparent 50%), radial-gradient(circle at 82% 84%, #EAE8E4 0%, transparent 50%), linear-gradient(135deg, #FFFFFF, #FAFAFA, #F6F6F4)', swatch:'linear-gradient(135deg,#FFFFFF,#DADADA)' }
+];
+
+const ALL_PRESETS = [...PRESETS, ...MINIMAL_WHITE_PRESETS, ...NIGHT_PRESETS];
+const LIGHT_ONLY_PRESET_IDS = new Set(['liquid_day', 'huntian_qinglan', 'xuanmo_feibai']);
 const DARK_ONLY_PRESET_IDS = new Set(['obsidian_night', 'ziwei_star', 'moyu_gold', 'cinnabar_night', 'canghai_moon', 'youlan_bronze']);
 
 const state = {
@@ -839,7 +855,7 @@ function applyAppearance() {
   if (ap.presetId === 'custom' && ap.customImg) {
     bg.style.backgroundImage = `url(${ap.customImg})`;
     bg.style.filter = ap.glassBlur > 0.5 ? `blur(${ap.glassBlur}px)` : 'none';
-    if (scenery) scenery.style.display = 'none';
+    if (scenery) scenery.style.display = 'block';
     scrim.style.background = ap.isDark ? `rgba(0,0,0,${ap.bgScrim})` : `rgba(255,255,255,${ap.bgScrim})`;
   } else {
     const p = ALL_PRESETS.find(x => x.id === ap.presetId) || PRESETS[0];
@@ -1067,7 +1083,7 @@ function drawRuyiCloud(ctx, x, y, scale, flipX, strokeMain, strokeSub) {
 
   // 主云头 + 飘逸卷尾
   ctx.strokeStyle = strokeMain;
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
   ctx.moveTo(-54, 10);
   ctx.bezierCurveTo(-36, 12, -24, 10, -16, 4);
@@ -1079,7 +1095,7 @@ function drawRuyiCloud(ctx, x, y, scale, flipX, strokeMain, strokeSub) {
 
   // 内卷如意纹 + 底部细云带
   ctx.strokeStyle = strokeSub;
-  ctx.lineWidth = 1.65;
+  ctx.lineWidth = 0.9;
   ctx.beginPath();
   ctx.moveTo(-4, -3);
   ctx.bezierCurveTo(-8, -8, -1, -11, 3, -7);
@@ -1110,6 +1126,20 @@ function drawMistOval(ctx, cx, cy, rx, ry, rgb, alpha) {
   ctx.restore();
 }
 
+function syncBackdropCanvasSize() {
+  const scv = document.getElementById('backdrop-scenery');
+  if (!scv) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const tw = Math.max(320, Math.round(window.innerWidth * dpr));
+  const th = Math.max(480, Math.round(window.innerHeight * dpr));
+  if (scv.width !== tw || scv.height !== th) {
+    scv.width = tw;
+    scv.height = th;
+  }
+}
+window.addEventListener('resize', syncBackdropCanvasSize);
+window.addEventListener('orientationchange', syncBackdropCanvasSize);
+
 function drawCornerAstrolabe(ctx, cx, cy, r, rot, strokeCol, lw = 1.6) {
   ctx.save();
   ctx.translate(cx, cy);
@@ -1129,110 +1159,229 @@ function drawCornerAstrolabe(ctx, cx, cy, r, rot, strokeCol, lw = 1.6) {
   ctx.restore();
 }
 
-function paintNightBackdrop(sctx, W, H, presetId, rad, s1, c1) {
+function drawFloatingSpecks(sctx, W, H, p, rad, rgb, maxAlpha, u) {
+  const specks = [
+    [0.10,0.14,1.5,0.3],[0.88,0.18,1.7,1.2],[0.24,0.27,1.4,2.1],[0.76,0.34,1.8,3.0],
+    [0.14,0.46,1.5,3.9],[0.86,0.52,1.9,4.8],[0.32,0.58,1.3,1.6],[0.68,0.64,1.6,2.8],
+    [0.18,0.74,1.5,4.1],[0.82,0.78,1.8,5.2],[0.48,0.86,1.7,0.9],[0.28,0.92,1.5,3.4],
+    [0.70,0.90,1.6,2.3],[0.54,0.22,1.3,4.5],[0.42,0.42,1.2,5.7]
+  ];
+  specks.forEach(([sx, sy, r, ph]) => {
+    const py = ((sy - p * 0.12) % 1 + 1) % 1;
+    const px = W * sx + Math.sin(rad + ph) * 12 * u;
+    const tw = maxAlpha * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(rad * 2 + ph)));
+    const rr = r * u;
+    sctx.fillStyle = `rgba(${rgb},${(tw * 0.30).toFixed(2)})`;
+    sctx.beginPath(); sctx.arc(px, H * py, rr * 2.0, 0, Math.PI * 2); sctx.fill();
+    sctx.fillStyle = `rgba(${rgb},${tw.toFixed(2)})`;
+    sctx.beginPath(); sctx.arc(px, H * py, rr, 0, Math.PI * 2); sctx.fill();
+  });
+}
+
+function paintCustomOverlay(sctx, W, H, p, rad, s1, c1, isDark, u) {
+  const veilRgb = isDark ? '235,208,141' : '255,255,255';
+  drawMistOval(sctx, W * (0.50 + 0.26 * s1), H * (0.28 + 0.14 * c1), W * 0.56, H * 0.21, veilRgb, isDark ? 0.08 : 0.14);
+  drawFloatingSpecks(sctx, W, H, p, rad, isDark ? '246,223,158' : '214,174,92', 0.45, u);
+}
+
+function paintSpecialBackdrop(sctx, W, H, presetId, p, rad, s1, c1, u) {
+  const minD = Math.min(W, H);
+
+  if (presetId === 'huntian_qinglan') {
+    drawMistOval(sctx, W * (0.24 + 0.16 * s1), H * (0.16 + 0.04 * c1), W * 0.58, H * 0.11, '154,201,188', 0.24);
+    drawMistOval(sctx, W * (0.78 - 0.14 * s1), H * (0.28 - 0.04 * c1), W * 0.48, H * 0.10, '170,210,199', 0.20);
+    drawMistOval(sctx, W * (0.30 - 0.16 * c1), H * (0.64 + 0.05 * s1), W * 0.55, H * 0.12, '155,200,188', 0.18);
+    drawMistOval(sctx, W * (0.74 + 0.15 * s1), H * (0.86 - 0.04 * c1), W * 0.60, H * 0.12, '139,191,178', 0.24);
+
+    sctx.strokeStyle = 'rgba(131,184,169,0.16)';
+    sctx.lineWidth = 22 * u;
+    sctx.lineCap = 'round';
+    sctx.beginPath();
+    sctx.moveTo(-20, H * (0.24 + 0.02 * s1));
+    sctx.bezierCurveTo(W * 0.26, H * (0.10 - 0.02 * c1), W * 0.64, H * (0.08 + 0.02 * s1), W + 20, H * (0.22 - 0.02 * c1));
+    sctx.stroke();
+    sctx.beginPath();
+    sctx.moveTo(-20, H * (0.80 - 0.02 * c1));
+    sctx.bezierCurveTo(W * 0.34, H * (0.92 + 0.02 * s1), W * 0.72, H * (0.88 - 0.02 * c1), W + 20, H * (0.76 + 0.02 * s1));
+    sctx.stroke();
+
+    // 右上 & 左下大尺度缓转香槟金浑天星弧
+    const drawCelestialCorner = (cx, cy, rot, r1, r2, a0, a1, dotA) => {
+      sctx.save();
+      sctx.translate(cx, cy);
+      sctx.rotate(rot);
+      sctx.strokeStyle = 'rgba(196,158,82,0.40)'; sctx.lineWidth = 1.0 * u;
+      sctx.beginPath(); sctx.arc(0, 0, r1, a0, a1); sctx.stroke();
+      sctx.strokeStyle = 'rgba(196,158,82,0.22)'; sctx.lineWidth = 0.8 * u;
+      sctx.beginPath(); sctx.arc(0, 0, r2, a0 + 0.25, a1 - 0.2); sctx.stroke();
+      sctx.fillStyle = 'rgba(201,162,85,0.65)';
+      sctx.beginPath(); sctx.arc(r1 * Math.cos(dotA), r1 * Math.sin(dotA), 3.0 * u, 0, Math.PI * 2); sctx.fill();
+      sctx.restore();
+    };
+    drawCelestialCorner(W * 0.92, H * 0.06, rad * 0.18, minD * 0.62, minD * 0.44, 0.6, 3.5, 2.15);
+    drawCelestialCorner(W * 0.08, H * 0.94, -rad * 0.18, minD * 0.64, minD * 0.46, -2.5, 0.4, -0.95);
+
+    sctx.strokeStyle = `rgba(196,158,82,${(0.14 + 0.05 * c1).toFixed(3)})`;
+    sctx.lineWidth = 0.85 * u;
+    sctx.beginPath(); sctx.arc(W * 0.50, H * 0.50, minD * (0.58 + 0.025 * s1), 0, Math.PI * 2); sctx.stroke();
+
+    drawFloatingSpecks(sctx, W, H, p, rad, '196,157,76', 0.45, u);
+    return true;
+  }
+
+  if (presetId === 'xuanmo_feibai') {
+    drawMistOval(sctx, W * (0.20 + 0.16 * s1), H * (0.18 + 0.05 * c1), W * 0.48, H * 0.11, '158,165,170', 0.16);
+    drawMistOval(sctx, W * (0.54 - 0.18 * c1), H * (0.52 + 0.06 * s1), W * 0.55, H * 0.10, '180,185,188', 0.10);
+    drawMistOval(sctx, W * (0.80 - 0.14 * s1), H * (0.84 - 0.04 * c1), W * 0.49, H * 0.11, '152,159,164', 0.16);
+
+    const drawDryBrushArc = (cx, cy, radius, startA, sweepA, breathShift) => {
+      const bristles = [[-11,4.8,0.09],[-5.5,3.2,0.13],[0,5.5,0.11],[5,2.2,0.15],[10.5,3.6,0.08],[15,1.5,0.10]];
+      sctx.lineCap = 'round';
+      bristles.forEach(([off, lw, a], i) => {
+        const j = i % 2 === 0 ? 0.04 : -0.05;
+        sctx.strokeStyle = `rgba(93,99,104,${a})`;
+        sctx.lineWidth = lw * u;
+        sctx.beginPath();
+        sctx.arc(cx, cy, radius + off * u + breathShift * u, startA + j, startA + sweepA - j * 0.4);
+        sctx.stroke();
+      });
+    };
+    drawDryBrushArc(W * (0.48 + 0.015 * s1), H * (0.44 + 0.012 * c1), minD * 0.68, Math.PI * 0.96, Math.PI * 0.46, s1 * 5.0);
+    drawDryBrushArc(W * (0.52 - 0.015 * s1), H * (0.56 - 0.012 * c1), minD * 0.68, -Math.PI * 0.04, Math.PI * 0.46, -c1 * 5.0);
+
+    drawMistOval(sctx, W * 0.10 + s1 * 12 * u, H * 0.25 + c1 * 8 * u, W * 0.18, H * 0.05, '107,113,118', 0.13);
+    drawMistOval(sctx, W * 0.88 - s1 * 12 * u, H * 0.74 - c1 * 8 * u, W * 0.18, H * 0.05, '107,113,118', 0.13);
+
+    const sx = W * 0.64 + s1 * 3 * u, sy = H * 0.835 + c1 * 2.5 * u;
+    const sa = 0.50 + 0.22 * (0.5 + 0.5 * Math.sin(rad * 2));
+    sctx.fillStyle = `rgba(217,74,61,${(sa * 0.20).toFixed(2)})`;
+    sctx.beginPath(); sctx.arc(sx, sy, 9.5 * u, 0, Math.PI * 2); sctx.fill();
+    sctx.fillStyle = `rgba(217,74,61,${sa.toFixed(2)})`;
+    sctx.beginPath(); sctx.arc(sx, sy, 4.4 * u, 0, Math.PI * 2); sctx.fill();
+
+    drawFloatingSpecks(sctx, W, H, p, rad, '140,146,152', 0.32, u);
+    return true;
+  }
+
   if (presetId === 'ziwei_star') {
     sctx.save();
-    sctx.translate(W * 0.50, H * 0.44);
-    sctx.rotate(-0.52);
-    sctx.scale(1, (H * 0.28) / (W * 1.45));
-    const ng = sctx.createRadialGradient(s1 * 24, c1 * 12, 0, s1 * 24, c1 * 12, W * 0.72);
-    ng.addColorStop(0, 'rgba(123,87,168,0.24)');
-    ng.addColorStop(0.5, 'rgba(216,176,112,0.10)');
+    sctx.translate(W * 0.50, H * 0.48);
+    sctx.rotate(-0.56);
+    sctx.scale(1, (H * 0.36) / (W * 1.85));
+    const ng = sctx.createRadialGradient(s1 * 28 * u, c1 * 14 * u, 0, s1 * 28 * u, c1 * 14 * u, W * 0.92);
+    ng.addColorStop(0, 'rgba(123,87,168,0.28)');
+    ng.addColorStop(0.5, 'rgba(216,176,112,0.12)');
     ng.addColorStop(1, 'rgba(20,17,43,0)');
     sctx.fillStyle = ng;
-    sctx.beginPath(); sctx.arc(s1 * 24, c1 * 12, W * 0.72, 0, Math.PI * 2); sctx.fill();
+    sctx.beginPath(); sctx.arc(s1 * 28 * u, c1 * 14 * u, W * 0.92, 0, Math.PI * 2); sctx.fill();
     sctx.restore();
 
-    drawCornerAstrolabe(sctx, W * 0.06, H * 0.05, W * 0.34, rad * 0.25, 'rgba(230,200,132,0.20)');
-    drawCornerAstrolabe(sctx, W * 0.94, H * 0.95, W * 0.36, -rad * 0.25, 'rgba(230,200,132,0.20)');
+    drawCornerAstrolabe(sctx, W * 0.06, H * 0.05, minD * 0.36, rad * 0.28, 'rgba(230,200,132,0.22)', 0.9 * u);
+    drawCornerAstrolabe(sctx, W * 0.94, H * 0.95, minD * 0.38, -rad * 0.28, 'rgba(230,200,132,0.22)', 0.9 * u);
+    sctx.strokeStyle = 'rgba(230,200,132,0.10)'; sctx.lineWidth = 0.75 * u;
+    sctx.beginPath(); sctx.arc(W * 0.50, H * 0.50, minD * (0.62 + 0.02 * s1), 0, Math.PI * 2); sctx.stroke();
 
-    const topPts = [[0.14,0.17],[0.24,0.14],[0.36,0.155],[0.72,0.11],[0.83,0.14],[0.89,0.19]].map(([x,y])=>[W*x,H*y]);
-    const botPts = [[0.11,0.80],[0.22,0.86],[0.35,0.84],[0.68,0.88],[0.79,0.84],[0.88,0.89]].map(([x,y])=>[W*x,H*y]);
-    sctx.strokeStyle = 'rgba(243,215,146,0.30)'; sctx.lineWidth = 1.7;
+    const dx = s1 * 5 * u, dy = c1 * 4 * u;
+    const topPts = [[0.14,0.17,1],[0.24,0.14,1],[0.36,0.155,1],[0.72,0.11,-1],[0.83,0.14,-1],[0.89,0.19,-1]].map(([x,y,k])=>[W*x+dx*k,H*y+dy*k]);
+    const botPts = [[0.11,0.80,-1],[0.22,0.86,-1],[0.35,0.84,-1],[0.68,0.88,1],[0.79,0.84,1],[0.88,0.89,1]].map(([x,y,k])=>[W*x+dx*k,H*y+dy*k]);
+    sctx.strokeStyle = 'rgba(243,215,146,0.30)'; sctx.lineWidth = 0.95 * u;
     const link = (arr, a, b) => { sctx.beginPath(); sctx.moveTo(arr[a][0], arr[a][1]); sctx.lineTo(arr[b][0], arr[b][1]); sctx.stroke(); };
     link(topPts,0,1); link(topPts,1,2); link(topPts,3,4); link(topPts,4,5);
     link(botPts,0,1); link(botPts,1,2); link(botPts,3,4); link(botPts,4,5);
     [...topPts, ...botPts].forEach(([px,py]) => {
-      sctx.fillStyle = 'rgba(255,234,176,0.22)'; sctx.beginPath(); sctx.arc(px, py, 7.2, 0, Math.PI*2); sctx.fill();
-      sctx.fillStyle = 'rgba(255,244,210,0.82)'; sctx.beginPath(); sctx.arc(px, py, 3.4, 0, Math.PI*2); sctx.fill();
+      sctx.fillStyle = 'rgba(255,234,176,0.22)'; sctx.beginPath(); sctx.arc(px, py, 3.8 * u, 0, Math.PI*2); sctx.fill();
+      sctx.fillStyle = 'rgba(255,244,210,0.82)'; sctx.beginPath(); sctx.arc(px, py, 1.8 * u, 0, Math.PI*2); sctx.fill();
     });
-    const stars = [
-      [0.18,0.28,2.5,0.2],[0.85,0.26,2.8,1.3],[0.09,0.44,2.3,2.5],[0.91,0.48,2.7,3.6],
-      [0.16,0.66,2.8,4.7],[0.84,0.68,2.5,5.4],[0.45,0.10,2.3,1.9],[0.56,0.91,2.7,3.1],
-      [0.31,0.92,2.1,4.2],[0.65,0.18,2.3,0.9],[0.28,0.74,2.5,2.8],[0.74,0.76,2.3,5.1]
-    ];
-    stars.forEach(([sx,sy,r,ph]) => {
-      const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(rad * 2 + ph));
-      sctx.fillStyle = `rgba(255,231,163,${(tw*0.25).toFixed(2)})`;
-      sctx.beginPath(); sctx.arc(W*sx, H*sy, r*2.1, 0, Math.PI*2); sctx.fill();
-      sctx.fillStyle = `rgba(255,246,214,${tw.toFixed(2)})`;
-      sctx.beginPath(); sctx.arc(W*sx, H*sy, r, 0, Math.PI*2); sctx.fill();
-    });
+
+    const mt = (p * 2.0) % 1.0;
+    if (mt < 0.22) {
+      const k = mt / 0.22;
+      const mx = W * (0.88 - k * 0.62), my = H * (0.14 + k * 0.34);
+      const tx = mx + 46 * u, ty = my - 26 * u;
+      const ma = Math.sin(k * Math.PI) * 0.55;
+      const mg = sctx.createLinearGradient(tx, ty, mx, my);
+      mg.addColorStop(0, 'rgba(255,242,198,0)');
+      mg.addColorStop(1, `rgba(255,242,198,${ma.toFixed(2)})`);
+      sctx.strokeStyle = mg; sctx.lineWidth = 1.6 * u; sctx.lineCap = 'round';
+      sctx.beginPath(); sctx.moveTo(tx, ty); sctx.lineTo(mx, my); sctx.stroke();
+    }
+
+    drawFloatingSpecks(sctx, W, H, p, rad, '255,242,198', 0.76, u);
     return true;
   }
 
   if (presetId === 'moyu_gold') {
-    const sh = 0.30 + 0.18 * (0.5 + 0.5 * Math.sin(rad * 2));
-    drawMistOval(sctx, W * 0.25 + s1 * 20, H * 0.28, W * 0.38, H * 0.12, '31,66,53', 0.16);
-    drawMistOval(sctx, W * 0.76 - s1 * 20, H * 0.75, W * 0.40, H * 0.13, '27,58,46', 0.15);
+    const sh = 0.28 + 0.22 * (0.5 + 0.5 * Math.sin(rad * 2));
+    drawMistOval(sctx, W * (0.25 + 0.16 * s1), H * 0.22, W * 0.52, H * 0.12, '31,66,53', 0.18);
+    drawMistOval(sctx, W * (0.52 - 0.16 * c1), H * 0.52, W * 0.56, H * 0.11, '24,54,43', 0.15);
+    drawMistOval(sctx, W * (0.76 - 0.16 * s1), H * 0.80, W * 0.54, H * 0.13, '27,58,46', 0.18);
     const drawVein = (fn, main) => {
       sctx.lineCap = 'round';
       if (main) {
-        sctx.strokeStyle = `rgba(243,215,146,${(sh*0.35).toFixed(2)})`; sctx.lineWidth = 8.0;
+        sctx.strokeStyle = `rgba(243,215,146,${(sh*0.36).toFixed(2)})`; sctx.lineWidth = 4.6 * u;
         sctx.beginPath(); fn(); sctx.stroke();
-        sctx.strokeStyle = `rgba(217,178,98,${sh.toFixed(2)})`; sctx.lineWidth = 3.0;
+        sctx.strokeStyle = `rgba(217,178,98,${sh.toFixed(2)})`; sctx.lineWidth = 1.6 * u;
         sctx.beginPath(); fn(); sctx.stroke();
       } else {
-        sctx.strokeStyle = `rgba(197,155,73,${(sh*0.65).toFixed(2)})`; sctx.lineWidth = 1.6;
+        sctx.strokeStyle = `rgba(197,155,73,${(sh*0.65).toFixed(2)})`; sctx.lineWidth = 0.9 * u;
         sctx.beginPath(); fn(); sctx.stroke();
       }
     };
-    drawVein(() => { sctx.moveTo(-20, H*0.24); sctx.bezierCurveTo(W*0.16, H*0.18+s1*6, W*0.28, H*0.12, W*0.44, -20); }, true);
-    drawVein(() => { sctx.moveTo(W*0.18, H*0.165); sctx.bezierCurveTo(W*0.28, H*0.22, W*0.34, H*0.26, W*0.48, H*0.29); }, false);
-    drawVein(() => { sctx.moveTo(W*0.56, H+20); sctx.bezierCurveTo(W*0.72, H*0.88-c1*6, W*0.84, H*0.81, W+20, H*0.70); }, true);
-    drawVein(() => { sctx.moveTo(W*0.76, H*0.86); sctx.bezierCurveTo(W*0.64, H*0.80, W*0.56, H*0.76, W*0.42, H*0.74); }, false);
-    drawRuyiCloud(sctx, W*0.80 + s1*24, H*0.14 + c1*7, 1.68, false, 'rgba(229,196,120,0.30)', 'rgba(184,146,70,0.18)');
-    drawRuyiCloud(sctx, W*0.18 - s1*28, H*0.84 - c1*8, 1.76, true, 'rgba(229,196,120,0.30)', 'rgba(184,146,70,0.18)');
+    drawVein(() => { sctx.moveTo(-10, H*0.28); sctx.bezierCurveTo(W*0.18, H*0.20+s1*8*u, W*0.34, H*0.11, W*0.52, -10); }, true);
+    drawVein(() => { sctx.moveTo(W*0.18, H*0.19); sctx.bezierCurveTo(W*0.36, H*0.34+c1*8*u, W*0.56, H*0.46-s1*8*u, W*0.82, H*0.58); }, false);
+    drawVein(() => { sctx.moveTo(W*0.48, H+10); sctx.bezierCurveTo(W*0.68, H*0.86-c1*8*u, W*0.84, H*0.78, W+10, H*0.66); }, true);
+    drawVein(() => { sctx.moveTo(W*0.76, H*0.84); sctx.bezierCurveTo(W*0.58, H*0.74, W*0.40, H*0.68+s1*6*u, W*0.14, H*0.60); }, false);
+    drawRuyiCloud(sctx, W*0.80 + s1*22*u, H*0.14 + c1*5.5*u, 0.86 * u, false, 'rgba(229,196,120,0.30)', 'rgba(184,146,70,0.18)');
+    drawRuyiCloud(sctx, W*0.22 + c1*20*u, H*0.48 + s1*5.0*u, 0.68 * u, true, 'rgba(229,196,120,0.22)', 'rgba(184,146,70,0.16)');
+    drawRuyiCloud(sctx, W*0.18 - s1*24*u, H*0.84 - c1*6.0*u, 0.90 * u, true, 'rgba(229,196,120,0.30)', 'rgba(184,146,70,0.18)');
+    drawFloatingSpecks(sctx, W, H, p, rad, '230,197,122', 0.52, u);
     return true;
   }
 
   if (presetId === 'cinnabar_night') {
-    const pad = 26, corner = 50;
-    sctx.strokeStyle = 'rgba(168,66,59,0.34)'; sctx.lineWidth = 2.0;
+    drawMistOval(sctx, W * (0.50 + 0.18 * s1), H * 0.30, W * 0.55, H * 0.12, '107,30,28', 0.16);
+    drawMistOval(sctx, W * (0.50 - 0.18 * s1), H * 0.72, W * 0.55, H * 0.12, '107,72,31', 0.12);
+    const pad = 14 * u, corner = 26 * u;
+    const fa = (0.34 + 0.08 * s1).toFixed(2);
+    sctx.strokeStyle = `rgba(168,66,59,${fa})`; sctx.lineWidth = 1.05 * u;
     sctx.strokeRect(pad, pad, W - pad*2, H - pad*2);
-    sctx.strokeStyle = 'rgba(168,66,59,0.18)'; sctx.lineWidth = 1.3;
-    sctx.strokeRect(pad+8, pad+8, W - (pad+8)*2, H - (pad+8)*2);
-    sctx.strokeStyle = 'rgba(168,66,59,0.34)'; sctx.lineWidth = 2.0;
+    sctx.strokeStyle = 'rgba(168,66,59,0.18)'; sctx.lineWidth = 0.7 * u;
+    sctx.strokeRect(pad + 4*u, pad + 4*u, W - (pad + 4*u)*2, H - (pad + 4*u)*2);
+    sctx.strokeStyle = `rgba(168,66,59,${fa})`; sctx.lineWidth = 1.05 * u;
     const fret = (x, y, sx, sy) => {
       sctx.beginPath();
-      sctx.moveTo(x, y + sy*corner); sctx.lineTo(x + sx*22, y + sy*corner);
-      sctx.lineTo(x + sx*22, y + sy*22); sctx.lineTo(x + sx*corner, y + sy*22);
+      sctx.moveTo(x, y + sy*corner); sctx.lineTo(x + sx*12*u, y + sy*corner);
+      sctx.lineTo(x + sx*12*u, y + sy*12*u); sctx.lineTo(x + sx*corner, y + sy*12*u);
       sctx.lineTo(x + sx*corner, y); sctx.stroke();
     };
     fret(pad, pad, 1, 1); fret(W-pad, pad, -1, 1); fret(pad, H-pad, 1, -1); fret(W-pad, H-pad, -1, -1);
-    drawRuyiCloud(sctx, W*0.18 + s1*24, H*0.18 + c1*7, 1.72, true, 'rgba(217,175,98,0.36)', 'rgba(181,74,66,0.34)');
-    drawRuyiCloud(sctx, W*0.82 - s1*24, H*0.25 - c1*6, 1.34, false, 'rgba(217,175,98,0.26)', 'rgba(181,74,66,0.24)');
-    drawRuyiCloud(sctx, W*0.80 - s1*28, H*0.82 + c1*8, 1.80, false, 'rgba(217,175,98,0.36)', 'rgba(181,74,66,0.34)');
-    drawRuyiCloud(sctx, W*0.16 + c1*20, H*0.74 - s1*6, 1.30, true, 'rgba(217,175,98,0.24)', 'rgba(181,74,66,0.22)');
+    drawRuyiCloud(sctx, W*0.18 + s1*22*u, H*0.18 + c1*5*u, 0.88 * u, true, 'rgba(217,175,98,0.38)', 'rgba(181,74,66,0.34)');
+    drawRuyiCloud(sctx, W*0.82 - s1*22*u, H*0.25 - c1*4.5*u, 0.68 * u, false, 'rgba(217,175,98,0.26)', 'rgba(181,74,66,0.24)');
+    drawRuyiCloud(sctx, W*0.50 + c1*26*u, H*0.52 + s1*6*u, 0.72 * u, false, 'rgba(217,175,98,0.20)', 'rgba(181,74,66,0.18)');
+    drawRuyiCloud(sctx, W*0.80 - s1*24*u, H*0.82 + c1*5.5*u, 0.92 * u, false, 'rgba(217,175,98,0.38)', 'rgba(181,74,66,0.34)');
+    drawRuyiCloud(sctx, W*0.16 + c1*20*u, H*0.74 - s1*4.5*u, 0.66 * u, true, 'rgba(217,175,98,0.24)', 'rgba(181,74,66,0.22)');
+    drawFloatingSpecks(sctx, W, H, p, rad, '240,198,116', 0.50, u);
     return true;
   }
 
   if (presetId === 'canghai_moon') {
-    const mx = W*0.50, my = H*0.24, mr = W*0.28;
-    const mg = sctx.createRadialGradient(mx, my, 0, mx, my, mr*1.18);
-    mg.addColorStop(0, `rgba(235,210,153,${(0.09+0.03*s1).toFixed(3)})`);
+    const mx = W*0.50, my = H*0.23, mr = minD*0.28;
+    const mg = sctx.createRadialGradient(mx, my, 0, mx, my, mr*1.32);
+    mg.addColorStop(0, `rgba(235,210,153,${(0.11+0.04*s1).toFixed(3)})`);
     mg.addColorStop(1, 'rgba(14,39,56,0)');
-    sctx.fillStyle = mg; sctx.beginPath(); sctx.arc(mx, my, mr*1.18, 0, Math.PI*2); sctx.fill();
-    sctx.strokeStyle = `rgba(243,221,162,${(0.42+0.10*c1).toFixed(2)})`; sctx.lineWidth = 3.0; sctx.lineCap = 'round';
+    sctx.fillStyle = mg; sctx.beginPath(); sctx.arc(mx, my, mr*1.32, 0, Math.PI*2); sctx.fill();
+    sctx.strokeStyle = `rgba(243,221,162,${(0.44+0.12*c1).toFixed(2)})`; sctx.lineWidth = 1.65 * u; sctx.lineCap = 'round';
     sctx.beginPath(); sctx.arc(mx, my, mr, -Math.PI*0.82, -Math.PI*0.18); sctx.stroke();
 
-    drawMistOval(sctx, W*0.48 + s1*W*0.08, H*0.83, W*0.58, H*0.07, '138,181,194', 0.14);
+    drawMistOval(sctx, W*(0.28 + 0.18*s1), H*0.34, W*0.52, H*0.06, '124,169,186', 0.12);
+    drawMistOval(sctx, W*(0.72 - 0.18*s1), H*0.58, W*0.56, H*0.065, '107,155,176', 0.12);
+    drawMistOval(sctx, W*(0.48 + 0.14*s1), H*0.82, W*0.62, H*0.075, '138,181,194', 0.16);
 
-    const fills = ['rgba(13,43,62,0.72)', 'rgba(10,34,51,0.72)', 'rgba(7,25,38,0.72)'];
-    for (let layer = 0; layer < 3; layer++) {
-      const baseY = H * (0.875 + layer * 0.038);
-      const amp = 14 - layer * 2.2;
-      const shift = rad + layer * 1.4;
+    const fills = ['rgba(14,48,68,0.74)', 'rgba(11,38,56,0.74)', 'rgba(8,29,44,0.74)', 'rgba(6,21,34,0.74)'];
+    for (let layer = 0; layer < 4; layer++) {
+      const baseY = H * (0.855 + layer * 0.036);
+      const amp = (8.5 - layer * 1.1) * u;
+      const shift = rad + layer * 1.3;
       sctx.beginPath(); sctx.moveTo(-20, H+20); sctx.lineTo(-20, baseY);
       for (let i = 0; i <= 28; i++) {
         const x = -20 + (W + 40) * (i / 28);
@@ -1248,19 +1397,25 @@ function paintNightBackdrop(sctx, W, H, presetId, rad, s1, c1) {
         const y = baseY + Math.sin(i*0.55 + shift)*amp + Math.cos(i*1.1 - shift*0.7)*(amp*0.35);
         if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
       }
-      sctx.strokeStyle = `rgba(230,200,132,${(0.34 - layer*0.06).toFixed(2)})`;
-      sctx.lineWidth = 2.2; sctx.stroke();
+      sctx.strokeStyle = `rgba(230,200,132,${(0.36 - layer*0.05).toFixed(2)})`;
+      sctx.lineWidth = 1.15 * u; sctx.stroke();
     }
+    drawFloatingSpecks(sctx, W, H, p, rad, '223,239,245', 0.45, u);
     return true;
   }
 
   if (presetId === 'youlan_bronze') {
-    drawCornerAstrolabe(sctx, W*0.96, H*0.06, W*0.38, rad*0.22, 'rgba(207,168,98,0.24)', 1.8);
-    drawCornerAstrolabe(sctx, W*0.04, H*0.94, W*0.38, -rad*0.22, 'rgba(207,168,98,0.24)', 1.8);
-    drawMistOval(sctx, W*0.22 + s1*28, H*0.22, W*0.31, H*0.07, '140,105,50', 0.13);
-    drawMistOval(sctx, W*0.78 - s1*28, H*0.78, W*0.32, H*0.075, '140,105,50', 0.13);
-    drawRuyiCloud(sctx, W*0.20 + s1*24, H*0.21 + c1*6, 1.56, true, 'rgba(212,173,98,0.26)', 'rgba(166,128,59,0.16)');
-    drawRuyiCloud(sctx, W*0.80 - s1*24, H*0.79 - c1*6, 1.64, false, 'rgba(212,173,98,0.26)', 'rgba(166,128,59,0.16)');
+    drawCornerAstrolabe(sctx, W*0.96, H*0.06, minD*0.40, rad*0.24, 'rgba(207,168,98,0.24)', 0.95 * u);
+    drawCornerAstrolabe(sctx, W*0.04, H*0.94, minD*0.40, -rad*0.24, 'rgba(207,168,98,0.24)', 0.95 * u);
+    sctx.strokeStyle = 'rgba(207,168,98,0.12)'; sctx.lineWidth = 0.75 * u;
+    sctx.beginPath(); sctx.arc(W*0.50, H*0.50, minD*(0.60 + 0.02*c1), 0, Math.PI*2); sctx.stroke();
+    drawMistOval(sctx, W*(0.24 + 0.18*s1), H*0.22, W*0.46, H*0.08, '140,105,50', 0.14);
+    drawMistOval(sctx, W*(0.50 - 0.16*c1), H*0.50, W*0.52, H*0.08, '125,93,43', 0.12);
+    drawMistOval(sctx, W*(0.76 - 0.18*s1), H*0.78, W*0.48, H*0.08, '140,105,50', 0.14);
+    drawRuyiCloud(sctx, W*0.20 + s1*22*u, H*0.21 + c1*5*u, 0.80 * u, true, 'rgba(212,173,98,0.28)', 'rgba(166,128,59,0.17)');
+    drawRuyiCloud(sctx, W*0.50 + c1*24*u, H*0.52 - s1*5*u, 0.66 * u, false, 'rgba(212,173,98,0.18)', 'rgba(166,128,59,0.14)');
+    drawRuyiCloud(sctx, W*0.80 - s1*22*u, H*0.79 - c1*5*u, 0.84 * u, false, 'rgba(212,173,98,0.28)', 'rgba(166,128,59,0.17)');
+    drawFloatingSpecks(sctx, W, H, p, rad, '217,178,102', 0.48, u);
     return true;
   }
   return false;
@@ -1269,136 +1424,129 @@ function paintNightBackdrop(sctx, W, H, presetId, rad, s1, c1) {
 function renderAuraFrame(nowMs) {
   const scv = document.getElementById('backdrop-scenery');
   if (scv && scv.style.display !== 'none') {
+    syncBackdropCanvasSize();
     const sctx = scv.getContext('2d');
     const W = scv.width, H = scv.height;
+    const u = Math.min(W, H) / 390;
     sctx.clearRect(0, 0, W, H);
 
     const isDark = !!state.appearance.isDark;
-    const rad = ((nowMs % 26000) / 26000) * Math.PI * 2;
+    const p = (nowMs % 26000) / 26000;
+    const rad = p * Math.PI * 2;
     const s1 = Math.sin(rad), c1 = Math.cos(rad), s2 = Math.sin(rad * 2);
 
-    if (!paintNightBackdrop(sctx, W, H, state.appearance.presetId, rad, s1, c1)) {
-    const fillGrad = (y0, y1, topCol, botCol, drawFn) => {
-      const g = sctx.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, topCol);
-      g.addColorStop(1, botCol);
-      sctx.fillStyle = g;
-      sctx.beginPath();
-      drawFn();
-      sctx.closePath();
-      sctx.fill();
-    };
+    if (state.appearance.presetId === 'custom' && state.appearance.customImg) {
+      paintCustomOverlay(sctx, W, H, p, rad, s1, c1, isDark, u);
+    } else if (!paintSpecialBackdrop(sctx, W, H, state.appearance.presetId, p, rad, s1, c1, u)) {
+      const fillGrad = (y0, y1, topCol, botCol, drawFn) => {
+        const g = sctx.createLinearGradient(0, y0, 0, y1);
+        g.addColorStop(0, topCol);
+        g.addColorStop(1, botCol);
+        sctx.fillStyle = g;
+        sctx.beginPath();
+        drawFn();
+        sctx.closePath();
+        sctx.fill();
+      };
 
-    // 1. 上左宋韵淡青远山
-    fillGrad(
-      H * 0.15, H * 0.35,
-      isDark ? 'rgba(33,98,90,0.30)' : 'rgba(140,184,168,0.28)',
-      isDark ? 'rgba(15,36,41,0)' : 'rgba(248,246,240,0)',
-      () => {
-        sctx.moveTo(-20, H * 0.31);
-        sctx.bezierCurveTo(W * 0.04, H * 0.18 + s1 * 6, W * 0.10, H * 0.165 + s1 * 6, W * 0.17, H * 0.22);
-        sctx.bezierCurveTo(W * 0.22, H * 0.26, W * 0.27, H * 0.225 + c1 * 5, W * 0.35, H * 0.285);
-        sctx.lineTo(W * 0.35, H * 0.35);
-        sctx.lineTo(-20, H * 0.35);
-      }
-    );
-    fillGrad(
-      H * 0.20, H * 0.35,
-      isDark ? 'rgba(25,79,73,0.34)' : 'rgba(114,163,148,0.30)',
-      isDark ? 'rgba(14,33,38,0)' : 'rgba(248,246,240,0)',
-      () => {
-        sctx.moveTo(-20, H * 0.34);
-        sctx.bezierCurveTo(W * 0.03, H * 0.225 - c1 * 6, W * 0.09, H * 0.215 - c1 * 6, W * 0.16, H * 0.275);
-        sctx.bezierCurveTo(W * 0.21, H * 0.31, W * 0.26, H * 0.295, W * 0.30, H * 0.34);
-      }
-    );
+      // 1. 上左宋韵淡青远山
+      fillGrad(
+        H * 0.15, H * 0.35,
+        isDark ? 'rgba(33,98,90,0.30)' : 'rgba(140,184,168,0.28)',
+        isDark ? 'rgba(15,36,41,0)' : 'rgba(248,246,240,0)',
+        () => {
+          sctx.moveTo(-20, H * 0.31);
+          sctx.bezierCurveTo(W * 0.04, H * 0.18 + s1 * 5 * u, W * 0.10, H * 0.165 + s1 * 5 * u, W * 0.17, H * 0.22);
+          sctx.bezierCurveTo(W * 0.22, H * 0.26, W * 0.27, H * 0.225 + c1 * 4 * u, W * 0.35, H * 0.285);
+          sctx.lineTo(W * 0.35, H * 0.35);
+          sctx.lineTo(-20, H * 0.35);
+        }
+      );
+      fillGrad(
+        H * 0.20, H * 0.35,
+        isDark ? 'rgba(25,79,73,0.34)' : 'rgba(114,163,148,0.30)',
+        isDark ? 'rgba(14,33,38,0)' : 'rgba(248,246,240,0)',
+        () => {
+          sctx.moveTo(-20, H * 0.34);
+          sctx.bezierCurveTo(W * 0.03, H * 0.225 - c1 * 4.5 * u, W * 0.09, H * 0.215 - c1 * 4.5 * u, W * 0.16, H * 0.275);
+          sctx.bezierCurveTo(W * 0.21, H * 0.31, W * 0.26, H * 0.295, W * 0.30, H * 0.34);
+        }
+      );
 
-    // 2. 上右远峰
-    fillGrad(
-      H * 0.12, H * 0.32,
-      isDark ? 'rgba(32,95,88,0.28)' : 'rgba(139,183,167,0.26)',
-      isDark ? 'rgba(14,34,39,0)' : 'rgba(248,246,240,0)',
-      () => {
-        sctx.moveTo(W * 0.64, H * 0.28);
-        sctx.bezierCurveTo(W * 0.74, H * 0.18 - s1 * 7, W * 0.84, H * 0.135 - s1 * 7, W * 0.93, H * 0.17);
-        sctx.bezierCurveTo(W * 0.97, H * 0.185, W + 20, H * 0.16 + c1 * 4, W + 20, H * 0.20);
-        sctx.lineTo(W + 20, H * 0.32);
-        sctx.lineTo(W * 0.64, H * 0.32);
-      }
-    );
+      // 2. 上右远峰
+      fillGrad(
+        H * 0.12, H * 0.32,
+        isDark ? 'rgba(32,95,88,0.28)' : 'rgba(139,183,167,0.26)',
+        isDark ? 'rgba(14,34,39,0)' : 'rgba(248,246,240,0)',
+        () => {
+          sctx.moveTo(W * 0.64, H * 0.28);
+          sctx.bezierCurveTo(W * 0.74, H * 0.18 - s1 * 5 * u, W * 0.84, H * 0.135 - s1 * 5 * u, W * 0.93, H * 0.17);
+          sctx.bezierCurveTo(W * 0.97, H * 0.185, W + 20, H * 0.16 + c1 * 3.5 * u, W + 20, H * 0.20);
+          sctx.lineTo(W + 20, H * 0.32);
+          sctx.lineTo(W * 0.64, H * 0.32);
+        }
+      );
 
-    // 3. 右中下远山 + 左下重峦叠嶂 + 右下呼应低峰
-    fillGrad(
-      H * 0.55, H * 0.76,
-      isDark ? 'rgba(35,102,94,0.34)' : 'rgba(127,174,160,0.34)',
-      isDark ? 'rgba(11,25,29,0)' : 'rgba(244,239,230,0)',
-      () => {
-        sctx.moveTo(W * 0.68, H * 0.76);
-        sctx.bezierCurveTo(W * 0.77, H * 0.64 + s1 * 8, W * 0.87, H * 0.56 + s1 * 8, W * 0.94, H * 0.59);
-        sctx.bezierCurveTo(W * 0.98, H * 0.61, W + 20, H * 0.65, W + 20, H * 0.76);
-      }
-    );
-    fillGrad(
-      H * 0.78, H,
-      isDark ? 'rgba(36,105,97,0.38)' : 'rgba(124,174,160,0.38)',
-      isDark ? 'rgba(10,24,28,0.14)' : 'rgba(174,208,196,0.12)',
-      () => {
-        sctx.moveTo(-20, H);
-        sctx.lineTo(-20, H * 0.855 + c1 * 8);
-        sctx.bezierCurveTo(W * 0.06, H * 0.79 - s1 * 8, W * 0.12, H * 0.80 - s1 * 8, W * 0.19, H * 0.875);
-        sctx.bezierCurveTo(W * 0.25, H * 0.93, W * 0.34, H * 0.91 + s2 * 5, W * 0.44, H);
-      }
-    );
-    fillGrad(
-      H * 0.85, H,
-      isDark ? 'rgba(25,78,72,0.48)' : 'rgba(97,148,133,0.40)',
-      isDark ? 'rgba(8,18,22,0.24)' : 'rgba(154,194,180,0.14)',
-      () => {
-        sctx.moveTo(-20, H);
-        sctx.lineTo(-20, H * 0.905 - s1 * 6);
-        sctx.bezierCurveTo(W * 0.05, H * 0.865 + c1 * 6, W * 0.12, H * 0.875, W * 0.19, H * 0.935);
-        sctx.bezierCurveTo(W * 0.25, H * 0.975, W * 0.32, H * 0.965, W * 0.38, H);
-      }
-    );
-    fillGrad(
-      H * 0.88, H,
-      isDark ? 'rgba(26,82,76,0.38)' : 'rgba(114,163,148,0.32)',
-      isDark ? 'rgba(8,18,22,0.16)' : 'rgba(170,208,195,0.10)',
-      () => {
-        sctx.moveTo(W * 0.62, H);
-        sctx.bezierCurveTo(W * 0.72, H * 0.935 - c1 * 6, W * 0.82, H * 0.895 + s1 * 7, W * 0.91, H * 0.91);
-        sctx.bezierCurveTo(W * 0.96, H * 0.92, W + 20, H * 0.89, W + 20, H * 0.92);
-        sctx.lineTo(W + 20, H);
-      }
-    );
+      // 3. 右中下远山 + 左下重峦叠嶂 + 右下呼应低峰
+      fillGrad(
+        H * 0.55, H * 0.76,
+        isDark ? 'rgba(35,102,94,0.34)' : 'rgba(127,174,160,0.34)',
+        isDark ? 'rgba(11,25,29,0)' : 'rgba(244,239,230,0)',
+        () => {
+          sctx.moveTo(W * 0.68, H * 0.76);
+          sctx.bezierCurveTo(W * 0.77, H * 0.64 + s1 * 5.5 * u, W * 0.87, H * 0.56 + s1 * 5.5 * u, W * 0.94, H * 0.59);
+          sctx.bezierCurveTo(W * 0.98, H * 0.61, W + 20, H * 0.65, W + 20, H * 0.76);
+        }
+      );
+      fillGrad(
+        H * 0.78, H,
+        isDark ? 'rgba(36,105,97,0.38)' : 'rgba(124,174,160,0.38)',
+        isDark ? 'rgba(10,24,28,0.14)' : 'rgba(174,208,196,0.12)',
+        () => {
+          sctx.moveTo(-20, H);
+          sctx.lineTo(-20, H * 0.855 + c1 * 5.5 * u);
+          sctx.bezierCurveTo(W * 0.06, H * 0.79 - s1 * 5.5 * u, W * 0.12, H * 0.80 - s1 * 5.5 * u, W * 0.19, H * 0.875);
+          sctx.bezierCurveTo(W * 0.25, H * 0.93, W * 0.34, H * 0.91 + s2 * 4 * u, W * 0.44, H);
+        }
+      );
+      fillGrad(
+        H * 0.85, H,
+        isDark ? 'rgba(25,78,72,0.48)' : 'rgba(97,148,133,0.40)',
+        isDark ? 'rgba(8,18,22,0.24)' : 'rgba(154,194,180,0.14)',
+        () => {
+          sctx.moveTo(-20, H);
+          sctx.lineTo(-20, H * 0.905 - s1 * 4.5 * u);
+          sctx.bezierCurveTo(W * 0.05, H * 0.865 + c1 * 4.5 * u, W * 0.12, H * 0.875, W * 0.19, H * 0.935);
+          sctx.bezierCurveTo(W * 0.25, H * 0.975, W * 0.32, H * 0.965, W * 0.38, H);
+        }
+      );
+      fillGrad(
+        H * 0.88, H,
+        isDark ? 'rgba(26,82,76,0.38)' : 'rgba(114,163,148,0.32)',
+        isDark ? 'rgba(8,18,22,0.16)' : 'rgba(170,208,195,0.10)',
+        () => {
+          sctx.moveTo(W * 0.62, H);
+          sctx.bezierCurveTo(W * 0.72, H * 0.935 - c1 * 4.5 * u, W * 0.82, H * 0.895 + s1 * 5 * u, W * 0.91, H * 0.91);
+          sctx.bezierCurveTo(W * 0.96, H * 0.92, W + 20, H * 0.89, W + 20, H * 0.92);
+          sctx.lineTo(W + 20, H);
+        }
+      );
 
-    // 4. 流动山岚雾带
-    drawMistOval(sctx, W * 0.50 + s1 * W * 0.06, H * 0.21 + c1 * 10, W * 0.46, H * 0.04, isDark ? '40,115,106' : '154,197,182', isDark ? 0.14 : 0.18);
-    drawMistOval(sctx, W * 0.48 - s1 * W * 0.07, H * 0.78 - c1 * 12, W * 0.52, H * 0.05, isDark ? '29,93,86' : '138,187,169', isDark ? 0.16 : 0.20);
+      // 4. 全屏上中下三层流动山岚雾带
+      drawMistOval(sctx, W * (0.50 + 0.14 * s1), H * 0.20 + c1 * 8 * u, W * 0.59, H * 0.055, isDark ? '40,115,106' : '154,197,182', isDark ? 0.16 : 0.20);
+      drawMistOval(sctx, W * (0.50 - 0.16 * c1), H * 0.50 + s1 * 12 * u, W * 0.62, H * 0.07, isDark ? '33,98,90' : '184,216,204', isDark ? 0.12 : 0.16);
+      drawMistOval(sctx, W * (0.48 - 0.14 * s1), H * 0.79 - c1 * 8 * u, W * 0.61, H * 0.06, isDark ? '29,93,86' : '138,187,169', isDark ? 0.18 : 0.22);
 
-    // 5. 动态双线鎏金如意祥云
-    const cloudMain = isDark ? 'rgba(238,208,139,0.34)' : 'rgba(193,148,66,0.42)';
-    const cloudSub = isDark ? 'rgba(217,183,115,0.20)' : 'rgba(210,173,99,0.26)';
-    drawRuyiCloud(sctx, W * 0.80 + s1 * 32, H * 0.245 + c1 * 9, 1.80, false, cloudMain, cloudSub);
-    drawRuyiCloud(sctx, W * 0.16 - s1 * 36, H * 0.635 - c1 * 10, 1.88, true, cloudMain, cloudSub);
-    drawRuyiCloud(sctx, W * 0.14 + c1 * 24, H * 0.195 + s1 * 7, 1.22, false, cloudSub, cloudSub);
+      // 5. 四朵全屏动态双线鎏金如意祥云
+      const cloudMain = isDark ? 'rgba(238,208,139,0.34)' : 'rgba(193,148,66,0.42)';
+      const cloudSub = isDark ? 'rgba(217,183,115,0.20)' : 'rgba(210,173,99,0.26)';
+      drawRuyiCloud(sctx, W * 0.80 + s1 * 24 * u, H * 0.23 + c1 * 6 * u, 0.92 * u, false, cloudMain, cloudSub);
+      drawRuyiCloud(sctx, W * 0.18 - s1 * 26 * u, H * 0.46 + c1 * 7 * u, 0.72 * u, true, cloudSub, cloudSub);
+      drawRuyiCloud(sctx, W * 0.16 - s1 * 24 * u, H * 0.65 - c1 * 6 * u, 0.96 * u, true, cloudMain, cloudSub);
+      drawRuyiCloud(sctx, W * 0.82 + c1 * 22 * u, H * 0.82 + s1 * 5 * u, 0.68 * u, false, cloudSub, cloudSub);
 
-    // 6. 宣纸洒金微尘
-    const specks = [
-      [0.10,0.27,3.4,0.0],[0.88,0.31,2.8,1.1],[0.18,0.48,2.6,2.2],[0.86,0.54,3.6,3.0],
-      [0.14,0.72,2.8,4.1],[0.82,0.76,3.2,5.0],[0.68,0.86,3.8,1.7],[0.32,0.89,3.0,3.8],
-      [0.56,0.93,2.6,2.6],[0.76,0.15,2.8,4.6],[0.24,0.14,2.4,0.8]
-    ];
-    const gRgb = isDark ? '246,223,158' : '197,153,68';
-    specks.forEach(([sx, sy, r, ph]) => {
-      const tw = 0.22 + 0.34 * (0.5 + 0.5 * Math.sin(rad * 2 + ph));
-      const px = W * sx + Math.sin(rad + ph) * 14;
-      const py = H * sy + Math.cos(rad + ph * 0.7) * 10;
-      sctx.fillStyle = `rgba(${gRgb},${(tw * 0.32).toFixed(2)})`;
-      sctx.beginPath(); sctx.arc(px, py, r * 1.9, 0, Math.PI * 2); sctx.fill();
-      sctx.fillStyle = `rgba(${gRgb},${tw.toFixed(2)})`;
-      sctx.beginPath(); sctx.arc(px, py, r, 0, Math.PI * 2); sctx.fill();
-    });
+      // 6. 全屏宣纸洒金微尘
+      drawFloatingSpecks(sctx, W, H, p, rad, isDark ? '246,223,158' : '197,153,68', 0.56, u);
     }
   }
 
@@ -2081,6 +2229,15 @@ function renderSettings() {
       <div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${p.name}</div>
     </div>`).join('');
 
+  const wg = document.getElementById('white-preset-grid');
+  if (wg) {
+    wg.innerHTML = MINIMAL_WHITE_PRESETS.map(p => `
+      <div style="text-align:center;" onclick="selectPreset('${p.id}')">
+        <div class="preset-swatch ${ap.presetId===p.id?'sel':''}" style="background:${p.swatch};height:48px;border-radius:12px;color:var(--accent-red);">${ap.presetId===p.id?'✓':''}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${p.name}</div>
+      </div>`).join('');
+  }
+
   const ng = document.getElementById('night-preset-grid');
   if (ng) {
     ng.innerHTML = NIGHT_PRESETS.map(p => `
@@ -2099,7 +2256,9 @@ function setDark(v) {
         state.appearance.presetId = 'obsidian_night';
       }
     } else {
-      state.appearance.presetId = 'liquid_day';
+      if (!LIGHT_ONLY_PRESET_IDS.has(state.appearance.presetId)) {
+        state.appearance.presetId = 'liquid_day';
+      }
     }
   }
   applyAppearance();
@@ -2107,7 +2266,7 @@ function setDark(v) {
 function selectPreset(id) {
   state.appearance.presetId = id;
   if (DARK_ONLY_PRESET_IDS.has(id)) state.appearance.isDark = true;
-  if (id === 'liquid_day') state.appearance.isDark = false;
+  if (LIGHT_ONLY_PRESET_IDS.has(id)) state.appearance.isDark = false;
   applyAppearance();
 }
 function onSliderChange() {
@@ -2327,8 +2486,8 @@ function openEventSheet() {
 }
 
 /* PWA 启动自动弹窗推送更新 + 多节点并行竞速检测 + 后台切回自动检查 */
-const PWA_CURRENT_VER = '2.3.5';
-const PWA_CURRENT_BUILD = 13;
+const PWA_CURRENT_VER = '2.3.6';
+const PWA_CURRENT_BUILD = 14;
 state.bgAutoCheck = loadJSON('yzj_pwa_bg_check', true);
 state.pwaUpdatePrompted = false;
 state.latestMeta = null;
