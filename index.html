@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="一掌经卜法" />
-<meta name="theme-color" content="#18181A" />
+<meta name="theme-color" content="#F8F6F0" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 <link rel="manifest" href="./manifest.webmanifest" />
 <title>一掌经卜法</title>
@@ -17,13 +17,15 @@
     --text-muted: #86868B;
     --accent-red: #D9382E;
     --accent-green: #219653;
-    --gold: #A6813C;
-    --gold-bright: #C19645;
+    --gold: #B38B45;
+    --gold-bright: #D8B268;
     --divider: rgba(0, 0, 0, 0.08);
-    --card-bg: rgba(255, 255, 255, 0.78);
-    --card-border: rgba(255, 255, 255, 0.86);
-    --card-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.07);
+    --card-bg: rgba(255, 255, 255, 0.80);
+    --card-border: rgba(255, 255, 255, 0.88);
+    --card-shadow: 0 6px 16px -4px rgba(107, 82, 36, 0.08);
     --sub-bg: rgba(0, 0, 0, 0.045);
+    --seg-thumb: rgba(255, 255, 255, 0.98);
+    --seg-thumb-border: rgba(194, 158, 86, 0.34);
     --wx-wood: #1F9D58;
     --wx-fire: #E04339;
     --wx-earth: #BC742E;
@@ -32,17 +34,19 @@
   }
   body.dark {
     --text-primary: #F5F5F7;
-    --text-secondary: #B4B4BC;
-    --text-muted: #8E8E93;
+    --text-secondary: #B8C4C6;
+    --text-muted: #839498;
     --accent-red: #FF5A52;
     --accent-green: #34C77B;
-    --gold: #D9B773;
-    --gold-bright: #F0D28B;
+    --gold: #E0BF78;
+    --gold-bright: #F6DF9E;
     --divider: rgba(255, 255, 255, 0.11);
-    --card-bg: rgba(31, 32, 38, 0.78);
-    --card-border: rgba(255, 255, 255, 0.16);
-    --card-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.34);
+    --card-bg: rgba(16, 36, 42, 0.82);
+    --card-border: rgba(217, 183, 115, 0.24);
+    --card-shadow: 0 8px 22px -4px rgba(0, 0, 0, 0.42);
     --sub-bg: rgba(255, 255, 255, 0.07);
+    --seg-thumb: rgba(26, 58, 63, 0.96);
+    --seg-thumb-border: rgba(217, 183, 115, 0.42);
     --wx-wood: #32B86C;
     --wx-fire: #EC5146;
     --wx-earth: #D28741;
@@ -54,9 +58,9 @@
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
     color: var(--text-primary);
-    background: #F4F3EF;
+    background: #F8F6F0;
   }
-  body.dark { background: #111216; }
+  body.dark { background: #0A171B; }
   input, textarea { user-select: text; font-family: inherit; }
 
   #backdrop-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
@@ -87,12 +91,12 @@
 
   .top-bar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px 8px; flex-shrink: 0;
+    padding: 8px 14px 4px; flex-shrink: 0;
   }
   .top-title { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
   .pill-group {
-    display: inline-flex; align-items: center; gap: 2px;
-    padding: 4px 6px; border-radius: 99px;
+    display: inline-flex; align-items: center; gap: 1px;
+    padding: 3.5px 5px; border-radius: 99px;
     background: var(--card-bg); border: 1px solid var(--card-border);
   }
   .pill-btn {
@@ -106,10 +110,10 @@
     border: 1px solid var(--card-border);
     background: var(--card-bg); color: var(--text-primary);
     border-radius: 15px; padding: 9px 11px; font-size: 12.5px; font-weight: 500;
-    cursor: pointer; transition: transform 0.11s ease;
+    cursor: pointer; transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   }
-  .gbtn:active { transform: scale(0.95); }
+  .gbtn:active { transform: scale(0.94); }
   .gbtn.primary {
     background: var(--accent-red); color: #fff; border-color: rgba(255,255,255,0.28); font-weight: 600;
   }
@@ -120,19 +124,27 @@
   }
   .gbtn:disabled { opacity: 0.42; pointer-events: none; }
 
+  /* 弹簧滑动分段胶囊 */
   .seg {
     position: relative; display: flex; padding: 3px; border-radius: 99px;
     background: var(--sub-bg); border: 1px solid var(--card-border);
   }
+  .seg-slider {
+    position: absolute; top: 3px; bottom: 3px; left: 3px;
+    border-radius: 99px;
+    background: var(--seg-thumb);
+    border: 1px solid var(--seg-thumb-border);
+    box-shadow: 0 2.5px 8px rgba(140, 107, 46, 0.14);
+    transition: transform 0.30s cubic-bezier(0.34, 1.45, 0.64, 1);
+    pointer-events: none; z-index: 0;
+  }
+  body.dark .seg-slider { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36); }
   .seg button {
     flex: 1; border: 0; background: transparent; color: var(--text-muted);
     font-size: 12.2px; font-weight: 500; padding: 7px 4px; border-radius: 99px;
     position: relative; z-index: 1; cursor: pointer; transition: color 0.18s; white-space: nowrap;
   }
-  .seg button.active {
-    color: var(--text-primary); font-weight: 600;
-    background: var(--card-bg); box-shadow: 0 2px 6px rgba(0,0,0,0.09);
-  }
+  .seg button.active { color: var(--text-primary); font-weight: 600; }
 
   /* Update Banner */
   #update-banner {
@@ -146,81 +158,111 @@
   /* Cast Page */
   .cast-body {
     flex: 1; display: flex; flex-direction: column; align-items: center;
-    justify-content: space-evenly; padding: 6px 16px 18px;
+    justify-content: space-evenly; padding: 2px 14px 12px; min-height: 0;
   }
   .dial-stage {
-    position: relative; width: 326px; height: 326px;
+    position: relative;
+    width: min(calc(100vw - 14px), 364px, 45vh);
+    height: min(calc(100vw - 14px), 364px, 45vh);
+    min-width: 286px; min-height: 286px;
     display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
   }
-  #compass-svg {
-    position: absolute; width: 306px; height: 306px;
+  .dial-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
     will-change: transform;
   }
-  #aura-svg {
-    position: absolute; width: 326px; height: 326px; pointer-events: none;
-  }
-  @keyframes orbitSpin {
+  @keyframes mansionsCW {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
-  @keyframes starTwinkle {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 0.95; }
-  }
-  .orbit-arc-group { transform-origin: 163px 163px; animation: orbitSpin 28s linear infinite; }
-  .star-twinkle-1 { animation: starTwinkle 3.2s ease-in-out infinite; }
-  .star-twinkle-2 { animation: starTwinkle 4.1s ease-in-out 1.1s infinite; }
+  #mansions-svg { animation: mansionsCW 105s linear infinite; }
+  #aura-canvas { pointer-events: none; z-index: 3; }
 
-  #manual-core {
-    position: relative; z-index: 3; width: 112px; height: 112px; border-radius: 50%;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(252,251,248,0.92);
-    border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-    cursor: pointer;
+  /* Mode tray below compass */
+  .mode-tray {
+    width: 100%; max-width: 372px;
+    padding: 10px 14px; border-radius: 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
   }
-  body.dark #manual-core { background: rgba(26,28,35,0.90); }
-  .manual-nums { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .time-readout { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; text-align: center; }
-  .crown-btn {
-    width: 78px; height: 78px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.36);
-    background: linear-gradient(135deg, #2C2D33, #141518); color: #fff;
-    font-size: 16px; font-weight: 600; letter-spacing: 1.8px;
-    box-shadow: 0 10px 22px rgba(0,0,0,0.30); cursor: pointer;
+  .num-tiles { display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+  .num-tile {
+    width: 52px; height: 36px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid color-mix(in srgb, var(--gold) 32%, transparent);
     transition: transform 0.12s ease;
   }
-  body.dark .crown-btn {
-    background: linear-gradient(135deg, #FF665E, #C92C23);
-    box-shadow: 0 10px 24px rgba(255,90,82,0.35);
+  body.dark .num-tile { background: rgba(23, 49, 54, 0.92); }
+  .num-tiles:active .num-tile { transform: scale(0.95); }
+  .tray-pills { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; }
+  .tray-pill {
+    padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 500;
+    background: var(--sub-bg); color: var(--text-secondary);
+    border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+    cursor: pointer; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
-  .crown-btn:active { transform: scale(0.93); }
+  .tray-pill:active { transform: scale(0.95); }
+  .tray-pill.accent {
+    color: var(--accent-red); font-weight: 600;
+    background: color-mix(in srgb, var(--accent-red) 10%, transparent);
+    border-color: color-mix(in srgb, var(--accent-red) 42%, transparent);
+  }
+  .time-readout {
+    font-size: 21px; font-weight: 700; letter-spacing: 1px;
+    font-variant-numeric: tabular-nums; cursor: pointer; text-align: center;
+  }
 
-  /* Direct Pan Selector */
-  #direct-pan-box { display: none; width: 100%; }
-  .direct-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
-  .direct-slot {
-    padding: 15px 4px; border-radius: 18px; text-align: center; cursor: pointer;
-    background: var(--sub-bg); border: 1px solid var(--divider);
-    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  /* Mechanical double-rimmed crown button */
+  .crown-outer {
+    width: 74px; height: 74px; border-radius: 50%; padding: 3px;
+    border: 1.25px solid color-mix(in srgb, var(--gold) 58%, transparent);
+    box-shadow: 0 8px 18px rgba(107, 82, 36, 0.24);
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer; background: transparent;
   }
-  .direct-slot.ren {
-    border-color: color-mix(in srgb, var(--accent-red) 65%, transparent);
-    background: color-mix(in srgb, var(--accent-red) 8%, transparent);
+  body.dark .crown-outer { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
+  .crown-outer:active { transform: scale(0.91); }
+  .crown-btn {
+    width: 100%; height: 100%; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.30);
+    background: linear-gradient(135deg, #283236, #13191C); color: #fff;
+    font-size: 15.5px; font-weight: 600; letter-spacing: 1.8px;
+    display: flex; align-items: center; justify-content: center;
   }
+  body.dark .crown-btn { background: linear-gradient(135deg, #E65B50, #B3251D); }
 
   /* Scrollable content */
   .scroll-area {
     flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    padding: 6px 14px 18px; display: flex; flex-direction: column; gap: 11px;
+    padding: 6px 14px 18px; display: flex; flex-direction: column; gap: 10px;
   }
 
-  /* Pan title inline input (no icon, no hint) */
-  #pan-title-input {
-    flex: 1; min-width: 0; border: 0; background: transparent;
-    font-size: 17px; font-weight: 700; color: var(--text-primary);
-    outline: none; padding: 0;
+  /* Compact Four Pillars Header on Pan Page */
+  .pan-head-card { padding: 10px 13px; border-radius: 20px; }
+  .pan-head-top { display: flex; align-items: center; gap: 8px; }
+  .pan-date-line {
+    flex: 1; min-width: 0; font-size: 12px; font-weight: 500;
+    color: var(--text-secondary); font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .h-divider { height: 1px; background: var(--divider); margin: 8px 0; }
+  .fp-row { display: flex; align-items: center; }
+  .fp-grid { flex: 1; display: flex; justify-content: space-around; align-items: center; }
+  .fp-col { display: inline-flex; align-items: center; gap: 2.5px; }
+  .fp-gz { display: flex; flex-direction: column; align-items: center; line-height: 1.08; font-size: 17.5px; font-weight: 700; }
+  .fp-ny { display: flex; flex-direction: column; align-items: center; font-size: 8.8px; line-height: 1.16; color: var(--text-muted); }
+  .v-divider { width: 1px; height: 34px; background: var(--divider); margin: 0 8px; flex-shrink: 0; }
+  .fp-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .pan-question-row {
+    width: 100%; padding: 2px 0; cursor: pointer;
+    font-size: 15px; font-weight: 700; color: var(--text-primary);
+  }
+  .pan-question-row.placeholder { font-size: 14px; font-weight: 500; color: var(--text-muted); }
 
-  /* Four pillars */
+  /* Four pillars cards */
   .pillars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .pillar {
     padding: 12px 4px; text-align: center; border-radius: 20px; cursor: pointer;
@@ -254,11 +296,8 @@
   .actions-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
   .badge-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
   .mini-badge {
-    font-size: 11.5px; padding: 3px 9px; border-radius: 9px;
-    background: var(--sub-bg); color: var(--text-secondary); font-weight: 500;
-  }
-  .mini-badge.alert {
-    color: var(--accent-red); background: color-mix(in srgb, var(--accent-red) 14%, transparent);
+    font-size: 11px; padding: 3px 8px; border-radius: 8px;
+    background: var(--sub-bg); color: var(--text-secondary); font-weight: 600;
   }
   .rel-chip {
     font-size: 12.5px; padding: 6px 11px; border-radius: 12px; cursor: pointer;
@@ -299,27 +338,50 @@
     font-size: 13.5px; outline: none;
   }
 
-  /* Sheet modal */
+  /* Bottom Sheet & Centered Modal */
   #sheet-mask {
-    position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.42);
+    position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.40);
     display: none; align-items: flex-end; justify-content: center;
     padding: 0 12px calc(14px + env(safe-area-inset-bottom));
   }
   #sheet-mask.open { display: flex; }
+  #sheet-mask.center { align-items: center; padding: 0 24px; }
   #sheet-panel {
-    width: 100%; max-width: 456px; border-radius: 28px;
+    width: 100%; max-width: 456px; border-radius: 26px;
     background: var(--card-bg); border: 1px solid var(--card-border);
     backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
-    padding: 10px 18px 22px; max-height: 82vh; overflow-y: auto;
+    padding: 10px 18px 20px; max-height: 82vh; overflow-y: auto;
     box-shadow: 0 12px 32px rgba(0,0,0,0.28);
   }
+  #sheet-mask.center #sheet-panel { max-width: 370px; padding: 18px; }
+  #sheet-mask.center .sheet-handle { display: none; }
   .sheet-handle {
     width: 38px; height: 4.5px; border-radius: 99px;
-    background: var(--divider); margin: 0 auto 14px;
+    background: var(--divider); margin: 0 auto 12px;
   }
   .field-input {
     width: 100%; border: 0; border-radius: 14px; padding: 12px 14px;
     background: var(--sub-bg); color: var(--text-primary); font-size: 15px; outline: none;
+  }
+  .dp-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .dp-slot {
+    padding: 10px 4px; border-radius: 15px; text-align: center; cursor: pointer;
+    background: var(--sub-bg); border: 1px solid var(--divider);
+    transition: all 0.16s ease;
+  }
+  .dp-slot.active {
+    border-color: var(--accent-red);
+    background: color-mix(in srgb, var(--accent-red) 11%, transparent);
+  }
+  .dp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .dp-btn {
+    padding: 11px 0; border-radius: 14px; font-size: 19px; font-weight: 700;
+    border: 1px solid var(--divider); background: var(--sub-bg); cursor: pointer;
+  }
+  .dp-btn:active { transform: scale(0.94); }
+  .dp-btn.sel {
+    border-color: var(--accent-red); color: var(--accent-red) !important;
+    background: color-mix(in srgb, var(--accent-red) 13%, transparent);
   }
 
   /* Toast */
@@ -327,7 +389,7 @@
     position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%;
     transform: translate(-50%, -18px); opacity: 0; pointer-events: none;
     z-index: 80; padding: 10px 18px; border-radius: 99px;
-    background: rgba(29,29,31,0.92); color: #fff; font-size: 13px; font-weight: 500;
+    background: rgba(20, 32, 36, 0.94); color: #fff; font-size: 13px; font-weight: 500;
     transition: all 0.22s ease; white-space: nowrap;
   }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -358,55 +420,36 @@
       <div class="pill-group">
         <button class="pill-btn" onclick="openArchive(0)">卦历</button>
         <button class="pill-btn" onclick="openArchive(1)">词典</button>
+        <button id="quick-theme-btn" class="pill-btn" onclick="toggleQuickTheme()" title="切换白底/玄青">☽</button>
         <button class="pill-btn" onclick="openView('settings')" aria-label="设置">⚙</button>
       </div>
     </div>
 
     <div class="cast-body">
-      <!-- 二十八星宿 + 后天八卦（上北下南·子在顶）实时星轨时钟罗盘 -->
-      <div id="compass-area" style="display:flex;flex-direction:column;align-items:center;">
-        <div class="dial-stage">
-          <svg id="compass-svg" viewBox="0 0 306 306"></svg>
-          <svg id="aura-svg" viewBox="0 0 326 326"></svg>
-          <div id="manual-core" onclick="openQuickInput()">
-            <div id="manual-nums-display" class="manual-nums">3·2·1</div>
-            <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">点此改数</div>
-          </div>
-        </div>
-
-        <div id="time-readout-wrap" style="display:none;margin-top:8px;text-align:center;">
-          <div id="time-readout" class="time-readout">00 : 00 : 00</div>
-        </div>
-
-        <div style="margin-top:8px;font-size:13px;color:var(--text-secondary);">
-          <span id="cast-title-label" style="cursor:pointer" onclick="openQuickInput()">点击填问事</span>
-          <span> · </span>
-          <span id="cast-shichen-label" style="color:var(--accent-red);font-weight:600;cursor:pointer" onclick="openShichenSheet()">子时</span>
-        </div>
+      <!-- 放大版双态青玉鎏金罗盘（上离下坎·午在顶）：28星宿顺转 + 盘芯48珠青玉太极 + 外围星象逆转变形 -->
+      <div class="dial-stage">
+        <svg id="mansions-svg" class="dial-layer" viewBox="0 0 360 360"></svg>
+        <svg id="core-svg" class="dial-layer" viewBox="0 0 360 360"></svg>
+        <canvas id="aura-canvas" class="dial-layer" width="720" height="720"></canvas>
       </div>
 
-      <!-- 手动排盘四宫选支卡 -->
-      <div id="direct-pan-box">
-        <div class="glass-card" style="padding:16px 14px;">
-          <div style="text-align:center;font-size:13.5px;font-weight:600;color:var(--text-secondary);">点选四宫地支直接排盘</div>
-          <div id="direct-slots-grid" class="direct-grid"></div>
-          <div onclick="openQuickInput()" id="direct-title-box"
-            style="margin-top:14px;padding:10px 14px;border-radius:14px;background:var(--sub-bg);text-align:center;font-size:13px;color:var(--text-muted);cursor:pointer;">
-            点击填问事标题（选填）
-          </div>
-        </div>
-      </div>
+      <!-- 模式胶囊互动台 -->
+      <div id="mode-tray" class="glass-card mode-tray"></div>
 
-      <div style="width:100%;max-width:360px;">
+      <!-- 四模式弹簧切换栏 -->
+      <div style="width:100%;max-width:372px;">
         <div class="seg" id="cast-mode-seg">
-          <button class="active" data-mode="manual" onclick="setCastMode('manual')">报数</button>
-          <button data-mode="time" onclick="setCastMode('time')">时间起卦</button>
-          <button data-mode="random" onclick="setCastMode('random')">随机起卦</button>
-          <button data-mode="direct" onclick="setCastMode('direct')">手动排盘</button>
+          <div id="cast-seg-slider" class="seg-slider" style="width:calc(25% - 1.5px);"></div>
+          <button class="active" data-idx="0" data-mode="manual" onclick="setCastMode('manual')">报数</button>
+          <button data-idx="1" data-mode="time" onclick="setCastMode('time')">时间起卦</button>
+          <button data-idx="2" data-mode="random" onclick="setCastMode('random')">随机起卦</button>
+          <button data-idx="3" data-mode="direct" onclick="setCastMode('direct')">手动排盘</button>
         </div>
       </div>
 
-      <button id="crown-cast-btn" class="crown-btn" onclick="handleCast()">起卦</button>
+      <button class="crown-outer" onclick="handleCast()">
+        <span id="crown-cast-btn" class="crown-btn">起卦</span>
+      </button>
     </div>
   </section>
 
@@ -424,19 +467,24 @@
     </div>
 
     <div class="scroll-area">
-      <!-- 抬头（直接点击标题即可编辑，无图标无提示）+ 当日干支 -->
-      <div class="glass-card" style="padding:13px 15px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <input id="pan-title-input" type="text" value="未命名问事"
-            onblur="if(!this.value.trim()) this.value='未命名问事'; state.title=this.value.trim();"
-            oninput="state.title=this.value;" />
-          <div class="seg" style="width:104px;flex-shrink:0;">
-            <button id="btn-ss" class="active" style="padding:4px 0;font-size:11.5px;" onclick="setLiuqin(false)">十神</button>
-            <button id="btn-lq" style="padding:4px 0;font-size:11.5px;" onclick="setLiuqin(true)">六亲</button>
+      <!-- 紧凑竖排四柱纳音（无旬空）+ 所问何事纯文字点击弹窗编辑 -->
+      <div class="glass-card pan-head-card">
+        <div class="pan-head-top">
+          <div id="pan-date-line" class="pan-date-line"></div>
+          <div class="seg" style="width:100px;flex-shrink:0;">
+            <div id="lq-seg-slider" class="seg-slider" style="width:calc(50% - 3px);"></div>
+            <button id="btn-ss" class="active" style="padding:3.5px 0;font-size:11px;" onclick="setLiuqin(false)">十神</button>
+            <button id="btn-lq" style="padding:3.5px 0;font-size:11px;" onclick="setLiuqin(true)">六亲</button>
           </div>
         </div>
-        <div id="pan-ganzhi" style="font-size:11.5px;color:var(--text-muted);margin-top:5px;font-variant-numeric:tabular-nums;"></div>
-        <div id="pan-badges" class="badge-wrap" style="margin-top:8px;"></div>
+        <div class="h-divider"></div>
+        <div class="fp-row">
+          <div id="pan-four-pillars" class="fp-grid"></div>
+          <div class="v-divider"></div>
+          <div id="pan-fp-meta" class="fp-meta"></div>
+        </div>
+        <div class="h-divider"></div>
+        <div id="pan-question-display" class="pan-question-row placeholder" onclick="openTitleDialog(true)">所问何事</div>
       </div>
 
       <!-- 转宫状态条 -->
@@ -504,6 +552,7 @@
     </div>
     <div style="padding:0 14px 8px;">
       <div class="seg">
+        <div id="arch-seg-slider" class="seg-slider" style="width:calc(50% - 3px);"></div>
         <button id="arch-tab-0" class="active" onclick="switchArchiveTab(0)">卦历</button>
         <button id="arch-tab-1" onclick="switchArchiveTab(1)">十二天星词典</button>
       </div>
@@ -528,7 +577,7 @@
       <div class="glass-card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;">
         <div>
           <div style="font-size:13.5px;font-weight:700;">一掌经卜法 iOS 桌面版</div>
-          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.2.0 · 自动检测更新</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.3.0 · 自动检测更新</div>
         </div>
         <button class="gbtn" style="padding:7px 12px;font-size:12px;" onclick="manualCheckPwaUpdate()">检查更新</button>
       </div>
@@ -536,7 +585,7 @@
       <div class="glass-card" style="padding:14px 16px;">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
           <span>实时效果预览</span>
-          <span id="preview-meta">透明度 78% · 模糊 14</span>
+          <span id="preview-meta">透明度 80% · 模糊 14</span>
         </div>
         <div id="settings-preview-row" style="display:flex;justify-content:space-around;"></div>
       </div>
@@ -544,8 +593,9 @@
       <div class="glass-card" style="padding:15px;">
         <div style="font-size:13.5px;font-weight:700;margin-bottom:10px;">界面风格</div>
         <div class="seg">
-          <button id="theme-light" onclick="setDark(false)">素雅白底星轨</button>
-          <button id="theme-dark" onclick="setDark(true)">深邃暗黑星轨</button>
+          <div id="theme-seg-slider" class="seg-slider" style="width:calc(50% - 3px);"></div>
+          <button id="theme-light" onclick="setDark(false)">白底青玉鎏金</button>
+          <button id="theme-dark" onclick="setDark(true)">玄青暗金</button>
         </div>
       </div>
 
@@ -563,8 +613,8 @@
       <div class="glass-card" style="padding:15px;">
         <div style="font-size:13.5px;font-weight:700;">透明度与背景模糊</div>
         <div class="slider-row">
-          <div class="slider-head"><span>卡片不透明度</span><strong id="val-op">78%</strong></div>
-          <input id="rng-op" type="range" min="15" max="96" value="78" oninput="onSliderChange()" />
+          <div class="slider-head"><span>卡片不透明度</span><strong id="val-op">80%</strong></div>
+          <input id="rng-op" type="range" min="15" max="96" value="80" oninput="onSliderChange()" />
         </div>
         <div class="slider-row">
           <div class="slider-head"><span>自定义图模糊强度</span><strong id="val-blur">14 px</strong></div>
@@ -607,7 +657,23 @@ const SHUANG = {0:'二子近贵不贵，终须见贵。',1:'二丑疾病重，�
 const SAN = {0:'三子有祖业，富贵。',1:'三丑衣禄有余（防少亡，不亡有暗疾）。',2:'三寅有权威。',3:'三卯破败下命，祖业难守，六亲无靠。',4:'三辰狡智之人。',5:'三巳才高，衣禄少，怀才不遇。',6:'三午有寿无福，大富。',7:'三未妨夫克妻，奔波、劳苦。',8:'三申中年破败，运岁克妻子。',9:'三酉贵而有权，有祖业，诚信。',10:'三戌伶利，家道丰。',11:'三亥修道寿高，好行善。'};
 const WX_CYCLE = ['wood','fire','earth','metal','water'];
 const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
-const MANSIONS_28 = ['虚','女','牛','斗','箕','尾','心','房','氐','亢','角','轸','翼','张','星','柳','鬼','井','参','觜','毕','昴','胃','娄','奎','壁','室','危'];
+const STEM_WX = ['wood','wood','fire','fire','earth','earth','metal','metal','water','water'];
+const SHICHEN_RANGES = ['23-01','01-03','03-05','05-07','07-09','09-11','11-13','13-15','15-17','17-19','19-21','21-23'];
+// 上离下坎（南方朱雀在顶）顺时针二十八星宿
+const MANSIONS_SOUTH_TOP = ['张','翼','轸','角','亢','氐','房','心','尾','箕','斗','牛','女','虚','危','室','壁','奎','娄','胃','昴','毕','觜','参','井','鬼','柳','星'];
+const SOUTH_TOP_BRANCHES = [6,7,8,9,10,11,0,1,2,3,4,5];
+const NAYIN_60 = {
+  '甲子':'海中金','乙丑':'海中金','丙寅':'炉中火','丁卯':'炉中火','戊辰':'大林木','己巳':'大林木',
+  '庚午':'路旁土','辛未':'路旁土','壬申':'剑锋金','癸酉':'剑锋金','甲戌':'山头火','乙亥':'山头火',
+  '丙子':'涧下水','丁丑':'涧下水','戊寅':'城头土','己卯':'城头土','庚辰':'白蜡金','辛巳':'白蜡金',
+  '壬午':'杨柳木','癸未':'杨柳木','甲申':'泉中水','乙酉':'泉中水','丙戌':'屋上土','丁亥':'屋上土',
+  '戊子':'霹雳火','己丑':'霹雳火','庚寅':'松柏木','辛卯':'松柏木','壬辰':'长流水','癸巳':'长流水',
+  '甲午':'砂中金','乙未':'砂中金','丙申':'山下火','丁酉':'山下火','戊戌':'平地木','己亥':'平地木',
+  '庚子':'壁上土','辛丑':'壁上土','壬寅':'金箔金','癸卯':'金箔金','甲辰':'覆灯火','乙巳':'覆灯火',
+  '丙午':'天河水','丁未':'天河水','戊申':'大驿土','己酉':'大驿土','庚戌':'钗钏金','辛亥':'钗钏金',
+  '壬子':'桑柘木','癸丑':'桑柘木','甲寅':'大溪水','乙卯':'大溪水','丙辰':'沙中土','丁巳':'沙中土',
+  '戊午':'天上火','己未':'天上火','庚申':'石榴木','辛酉':'石榴木','壬戌':'大海水','癸亥':'大海水'
+};
 
 function wxColorVar(wx) { return `var(--wx-${wx})`; }
 function wxIconSvg(wx, size = 13.5) {
@@ -619,37 +685,69 @@ function wxIconSvg(wx, size = 13.5) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path fill="${c}" d="M1.4 20.6L9.1 5.3L13.9 14.4L17.3 9.1L22.6 20.6Z"/><path fill="rgba(255,255,255,0.68)" d="M9.1 6.2L11.3 10.8L9.1 9.6L7.2 11Z"/></svg>`;
 }
 
-// 轻量离线公历转四柱干支（近似节气换月 + 精确日柱/时柱）
-function formatDateGanZhi(ts) {
+function getFourPillars(ts) {
   const d = new Date(ts);
-  const pad = n => String(n).padStart(2,'0');
-  const dateStr = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate(), h = d.getHours();
-  // 年柱（立春约 2/4 换年）
   const gzYear = (m < 2 || (m === 2 && day < 4)) ? y - 1 : y;
   const yStem = (gzYear - 4 + 6000) % 10;
   const yBranch = (gzYear - 4 + 6000) % 12;
-  // 月柱（12节近似换月日：小寒6,立春4,惊蛰6,清明5,立夏6,芒种6,小暑7,立秋8,白露8,寒露8,立冬7,大雪7）
   const jieDays = [6,4,6,5,6,6,7,8,8,8,7,7];
-  let mIdx = (m - 2 + 12) % 12; // 0=寅月(2月)
+  let mIdx = (m - 2 + 12) % 12;
   if (day < jieDays[m - 1]) mIdx = (mIdx - 1 + 12) % 12;
   const mBranch = (mIdx + 2) % 12;
   const mStem = ((yStem % 5) * 2 + 2 + mIdx) % 10;
-  // 日柱（以 2000-01-01 = 戊午日 idx 54 为锚点，23点后入次日）
   const utcDay = Math.floor(Date.UTC(y, m - 1, day) / 86400000) + (h >= 23 ? 1 : 0);
   const anchor = Math.floor(Date.UTC(2000, 0, 1) / 86400000);
   const dCycle = ((utcDay - anchor + 54) % 60 + 60) % 60;
   const dStem = dCycle % 10, dBranch = dCycle % 12;
-  // 时柱
   const tBranch = (h === 23 || h === 0) ? 0 : Math.floor((h + 1) / 2) % 12;
   const tStem = ((dStem % 5) * 2 + tBranch) % 10;
-  return `${dateStr} · ${STEMS[yStem]}${ZHI[yBranch].name}年 ${STEMS[mStem]}${ZHI[mBranch].name}月 ${STEMS[dStem]}${ZHI[dBranch].name}日 ${STEMS[tStem]}${ZHI[tBranch].name}时`;
+  return [
+    [yStem, yBranch], [mStem, mBranch], [dStem, dBranch], [tStem, tBranch]
+  ].map(([s, b]) => {
+    const gan = STEMS[s], zhi = ZHI[b].name;
+    return { gan, zhi, ganWx: STEM_WX[s], zhiWx: ZHI[b].wx, nayin: NAYIN_60[gan+zhi] || '海中金' };
+  });
+}
+
+function formatLunarShort(ts) {
+  try {
+    const fmt = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { month: 'long', day: 'numeric' });
+    const parts = fmt.formatToParts(new Date(ts));
+    const mPart = parts.find(p => p.type === 'month')?.value || '';
+    const dNum = Number(parts.find(p => p.type === 'day')?.value || 0);
+    if (!mPart || !dNum) return '';
+    const cn = ['一','二','三','四','五','六','七','八','九','十'];
+    let dStr = '';
+    if (dNum <= 10) dStr = '初' + cn[dNum - 1];
+    else if (dNum < 20) dStr = '十' + cn[dNum - 11];
+    else if (dNum === 20) dStr = '二十';
+    else if (dNum < 30) dStr = '廿' + cn[dNum - 21];
+    else dStr = '三十';
+    return mPart + dStr;
+  } catch { return ''; }
+}
+
+function formatHeaderDate(ts) {
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2,'0');
+  const lunar = formatLunarShort(ts);
+  const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return lunar
+    ? `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 (${lunar}) ${hm}`
+    : `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${hm}`;
+}
+
+function formatDateGanZhi(ts) {
+  const d = new Date(ts), pad = n => String(n).padStart(2,'0');
+  const fp = getFourPillars(ts);
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())} · ${fp[0].gan}${fp[0].zhi}年 ${fp[1].gan}${fp[1].zhi}月 ${fp[2].gan}${fp[2].zhi}日 ${fp[3].gan}${fp[3].zhi}时`;
 }
 
 const PRESETS = [
-  { id:'liquid_day', name:'晨光玻璃', css:'radial-gradient(circle at 85% 8%, #C5DCF7 0%, transparent 46%), radial-gradient(circle at 10% 85%, #F2CBC7 0%, transparent 48%), linear-gradient(135deg, #F2F4F8, #F7F5F0, #EBEFF5)', darkCss:'radial-gradient(circle at 85% 8%, #264266 0%, transparent 46%), radial-gradient(circle at 10% 85%, #4C2428 0%, transparent 48%), linear-gradient(135deg, #111216, #1A1C22, #101114)', swatch:'linear-gradient(135deg,#EFF4FB,#F6EFE6)' },
+  { id:'liquid_day', name:'白底青玉', css:'radial-gradient(circle at 84% 10%, #D8E8DF 0%, transparent 46%), radial-gradient(circle at 12% 86%, #F1E2C4 0%, transparent 48%), linear-gradient(135deg, #F8F6F0, #FAF9F5, #F3EFE6)', darkCss:'radial-gradient(circle at 84% 10%, #1C534E 0%, transparent 48%), radial-gradient(circle at 12% 86%, #644B21 0%, transparent 48%), linear-gradient(135deg, #0B181C, #112429, #091316)', swatch:'linear-gradient(135deg,#FAF8F2,#D9E7DF)' },
   { id:'jade_mist', name:'青绿远山', css:'radial-gradient(circle at 80% 10%, #9AD8C3 0%, transparent 48%), radial-gradient(circle at 12% 88%, #A7CDE8 0%, transparent 48%), linear-gradient(135deg, #EAF4F1, #F3F7F5, #E5EFEA)', darkCss:'radial-gradient(circle at 80% 10%, #1B5E4B 0%, transparent 48%), radial-gradient(circle at 12% 88%, #1A4260 0%, transparent 48%), linear-gradient(135deg, #0B1917, #102523, #0A1214)', swatch:'linear-gradient(135deg,#9AD8C3,#285F52)' },
-  { id:'obsidian_night', name:'暗夜曜石', css:'radial-gradient(circle at 82% 10%, #283A5E 0%, transparent 48%), radial-gradient(circle at 10% 86%, #47252B 0%, transparent 48%), linear-gradient(135deg, #0E0F12, #16181E, #0B0C0F)', darkCss:'radial-gradient(circle at 82% 10%, #283A5E 0%, transparent 48%), radial-gradient(circle at 10% 86%, #47252B 0%, transparent 48%), linear-gradient(135deg, #0E0F12, #16181E, #0B0C0F)', swatch:'linear-gradient(135deg,#141822,#2A2029)' },
+  { id:'obsidian_night', name:'玄青暗金', css:'radial-gradient(circle at 82% 10%, #1E524E 0%, transparent 48%), radial-gradient(circle at 10% 86%, #6B5022 0%, transparent 48%), linear-gradient(135deg, #0A171B, #102328, #081216)', darkCss:'radial-gradient(circle at 82% 10%, #1E524E 0%, transparent 48%), radial-gradient(circle at 10% 86%, #6B5022 0%, transparent 48%), linear-gradient(135deg, #0A171B, #102328, #081216)', swatch:'linear-gradient(135deg,#0C1F24,#6C5023)' },
   { id:'cosmos_gold', name:'古铜流金', css:'radial-gradient(circle at 82% 12%, #E8C88E 0%, transparent 48%), radial-gradient(circle at 12% 85%, #E5B4AC 0%, transparent 48%), linear-gradient(135deg, #F6F1E7, #EDE4D4, #F5EFE6)', darkCss:'radial-gradient(circle at 82% 12%, #6B4C1F 0%, transparent 48%), radial-gradient(circle at 12% 85%, #5A2522 0%, transparent 48%), linear-gradient(135deg, #131110, #1D1815, #0E0D0C)', swatch:'linear-gradient(135deg,#261E16,#7B5A28)' }
 ];
 
@@ -658,9 +756,12 @@ const state = {
   prevView: 'cast',
   castMode: 'manual',
   nums: [3, 2, 1],
-  directTian: 0,
-  directDi: 2,
-  directRen: 6,
+  useLunar: false,
+  customCastTs: null,
+  directTian: null,
+  directDi: null,
+  directRen: null,
+  directActiveSlot: 0,
   title: '',
   shichenIdx: getShichenIdx(new Date()),
   shichenManual: false,
@@ -674,7 +775,7 @@ const state = {
   showLiuqin: false,
   archiveTab: 0,
   waitingSw: null,
-  appearance: loadJSON('yzj_appearance', { isDark:false, presetId:'liquid_day', customImg:'', cardOpacity:0.78, glassBlur:14, bgScrim:0.14 }),
+  appearance: loadJSON('yzj_appearance', { isDark:false, presetId:'liquid_day', customImg:'', cardOpacity:0.80, glassBlur:14, bgScrim:0.14 }),
   history: loadJSON('yzj_history', []),
   customDict: loadJSON('yzj_dict', {})
 };
@@ -682,6 +783,10 @@ const state = {
 function loadJSON(k, def) { try { return JSON.parse(localStorage.getItem(k)) || def; } catch { return def; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 function getShichenIdx(d) { const h = d.getHours(); return (h===23||h===0) ? 0 : Math.floor((h+1)/2)%12; }
+function getEffectiveShichen() {
+  if (state.castMode === 'time' && state.customCastTs !== null) return getShichenIdx(new Date(state.customCastTs));
+  return state.shichenIdx;
+}
 
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -694,8 +799,13 @@ function toast(msg) {
 function applyAppearance() {
   const ap = state.appearance;
   document.body.classList.toggle('dark', !!ap.isDark);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', ap.isDark ? '#0A171B' : '#F8F6F0');
+  const qtb = document.getElementById('quick-theme-btn');
+  if (qtb) qtb.textContent = ap.isDark ? '☀' : '☽';
+
   const op = Math.max(0.15, Math.min(0.96, ap.cardOpacity));
-  document.documentElement.style.setProperty('--card-bg', ap.isDark ? `rgba(31,32,38,${op})` : `rgba(255,255,255,${op})`);
+  document.documentElement.style.setProperty('--card-bg', ap.isDark ? `rgba(16,36,42,${op})` : `rgba(255,255,255,${op})`);
 
   const bg = document.getElementById('backdrop-layer');
   const scrim = document.getElementById('backdrop-scrim');
@@ -710,154 +820,325 @@ function applyAppearance() {
     scrim.style.background = 'transparent';
   }
   saveJSON('yzj_appearance', ap);
-  drawCompass();
-  drawAuraAndHand();
-  renderDirectSlots();
+  drawMansionsRing();
+  drawStaticCore();
+  renderModeTray();
   renderSettings();
 }
 
-/* 白底/暗黑双态：二十八星宿 + 后天八卦（上北下南·子在顶）+ 十二地支 + 中心太极 */
-function drawCompass() {
-  const svg = document.getElementById('compass-svg');
+function toggleQuickTheme() {
+  setDark(!state.appearance.isDark);
+}
+
+/* 1. 外圈二十八星宿（顺时针缓转） */
+function drawMansionsRing() {
+  const svg = document.getElementById('mansions-svg');
   const isDark = state.appearance.isDark;
-  const showTaiji = state.castMode === 'time' || state.castMode === 'random';
-  const cx = 153, cy = 153;
-  const rOuter = 150, rManIn = 130, rBgIn = 98, rZhiIn = 64, rCore = 59;
-  const op = Math.min(0.95, Math.max(0.28, state.appearance.cardOpacity * 0.95));
-  const fill = isDark ? `rgba(23,25,32,${op})` : `rgba(252,251,248,${op})`;
-  const gold = isDark ? '#D9B773' : '#A6813C';
-  const goldSoft = isDark ? 'rgba(217,183,115,0.34)' : 'rgba(166,129,60,0.38)';
-  const goldFine = isDark ? 'rgba(217,183,115,0.18)' : 'rgba(166,129,60,0.22)';
+  const cx = 180, cy = 180;
+  const rOuter = 162.8, rManIn = 140.8;
+  const gold = isDark ? '#E0BF78' : '#B38B45';
+  const goldSoft = isDark ? 'rgba(224,191,120,0.56)' : 'rgba(179,139,69,0.62)';
+  const goldFine = isDark ? 'rgba(224,191,120,0.24)' : 'rgba(179,139,69,0.28)';
+  const op = Math.min(0.98, Math.max(0.45, state.appearance.cardOpacity * 0.98));
+  const bandFill = isDark ? `rgba(14,33,38,${op})` : `rgba(253,251,246,${op})`;
+  const midR = (rOuter + rManIn) / 2;
 
-  let h = `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="${fill}"/>`;
-  h += `<circle cx="${cx}" cy="${cy}" r="${(rOuter+rManIn)/2}" fill="none" stroke="${gold}" stroke-opacity="0.06" stroke-width="${rOuter-rManIn}"/>`;
-  [[rOuter, goldSoft, 1.3], [rOuter-2.5, goldFine, 0.6], [rManIn, goldSoft, 0.95], [rBgIn, goldSoft, 1.05], [rZhiIn, goldFine, 0.9], [rCore, goldSoft, 0.8]]
-    .forEach(([r, col, sw]) => { h += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}"/>`; });
+  let h = `<circle cx="${cx}" cy="${cy}" r="${midR}" fill="none" stroke="${bandFill}" stroke-width="${rOuter-rManIn}"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${midR}" fill="none" stroke="${gold}" stroke-opacity="${isDark?0.08:0.06}" stroke-width="${rOuter-rManIn}"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="${goldSoft}" stroke-width="1.5"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rOuter-2.6}" fill="none" stroke="${goldFine}" stroke-width="0.7"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rManIn}" fill="none" stroke="${goldSoft}" stroke-width="1.15"/>`;
 
-  // 1. 二十八星宿外圈
-  const manR = (rOuter + rManIn) / 2;
   for (let i = 0; i < 28; i++) {
     const deg = i * (360 / 28);
     const rad = (-90 + deg) * Math.PI / 180;
-    const sRad = rad - Math.PI / 28;
-    h += `<line x1="${(cx+rManIn*Math.cos(sRad)).toFixed(1)}" y1="${(cy+rManIn*Math.sin(sRad)).toFixed(1)}" x2="${(cx+(rOuter-2)*Math.cos(sRad)).toFixed(1)}" y2="${(cy+(rOuter-2)*Math.sin(sRad)).toFixed(1)}" stroke="${gold}" stroke-opacity="0.16" stroke-width="0.55"/>`;
-    const x = cx + manR * Math.cos(rad), y = cy + manR * Math.sin(rad);
-    h += `<text x="${x.toFixed(1)}" y="${(y+3.2).toFixed(1)}" text-anchor="middle" font-size="9.2" font-weight="600" fill="${isDark?'#DCC38E':'#7B6030'}" transform="rotate(${deg.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})">${MANSIONS_28[i]}</text>`;
+    const sep = rad - Math.PI / 28;
+    h += `<line x1="${(cx+rManIn*Math.cos(sep)).toFixed(1)}" y1="${(cy+rManIn*Math.sin(sep)).toFixed(1)}" x2="${(cx+(rOuter-2.2)*Math.cos(sep)).toFixed(1)}" y2="${(cy+(rOuter-2.2)*Math.sin(sep)).toFixed(1)}" stroke="${gold}" stroke-opacity="0.26" stroke-width="0.6"/>`;
+    const x = cx + midR * Math.cos(rad), y = cy + midR * Math.sin(rad);
+    h += `<text x="${x.toFixed(1)}" y="${(y+3.6).toFixed(1)}" text-anchor="middle" font-size="10.4" font-weight="600" fill="${isDark?'#E7CE97':'#6B5023'}" transform="rotate(${deg.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})">${MANSIONS_SOUTH_TOP[i]}</text>`;
   }
+  svg.innerHTML = h;
+}
 
-  // 2. 后天八卦第二圈（上北坎、右东震、下南离、左西兑）
+/* 2. 盘芯静止层（上离下坎·午在顶）：后天八卦 + 120刻度 + 十二地支 + 48珠鎏金环 + 青玉雕花太极 */
+function drawStaticCore() {
+  const svg = document.getElementById('core-svg');
+  const isDark = state.appearance.isDark;
+  const activeSc = getEffectiveShichen();
+  const cx = 180, cy = 180;
+  const rManIn = 140.8, rBaguaIn = 110.4, rTickIn = 101.0, rBead = 59.4, rJade = 53.2, rTaiji = 35.6;
+  const gold = isDark ? '#E0BF78' : '#B38B45';
+  const goldBright = isDark ? '#F6DF9E' : '#D8B268';
+  const goldSoft = isDark ? 'rgba(224,191,120,0.48)' : 'rgba(179,139,69,0.52)';
+  const goldFine = isDark ? 'rgba(224,191,120,0.22)' : 'rgba(179,139,69,0.26)';
+  const op = Math.min(0.98, Math.max(0.45, state.appearance.cardOpacity * 0.98));
+
+  let h = `<defs>
+    <radialGradient id="discBg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${isDark?'#163238':'#FFFEFA'}" stop-opacity="${op}"/>
+      <stop offset="65%" stop-color="${isDark?'#0E2227':'#FAF7F0'}" stop-opacity="${op}"/>
+      <stop offset="100%" stop-color="${isDark?'#0A191D':'#F4EFE3'}" stop-opacity="${op}"/>
+    </radialGradient>
+    <radialGradient id="jadeBg" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="${isDark?'#285F59':'#C3D9CC'}"/>
+      <stop offset="55%" stop-color="${isDark?'#18423F':'#8FB5A2'}"/>
+      <stop offset="100%" stop-color="${isDark?'#102D2C':'#6B9482'}"/>
+    </radialGradient>
+    <radialGradient id="yangBg" cx="35%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="${isDark?'#FFF4D2':'#FFFDF7'}"/>
+      <stop offset="60%" stop-color="${isDark?'#E2BE72':'#F3E4C2'}"/>
+      <stop offset="100%" stop-color="${isDark?'#B3893A':'#D5B677'}"/>
+    </radialGradient>
+    <radialGradient id="yinBg" cx="65%" cy="65%" r="68%">
+      <stop offset="0%" stop-color="${isDark?'#2B6B62':'#9AC0AE'}"/>
+      <stop offset="55%" stop-color="${isDark?'#153D3B':'#6B9885'}"/>
+      <stop offset="100%" stop-color="${isDark?'#0C2425':'#4B7564'}"/>
+    </radialGradient>
+    <radialGradient id="beadG" cx="32%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#FFF6D6"/>
+      <stop offset="52%" stop-color="${goldBright}"/>
+      <stop offset="100%" stop-color="${isDark?'#8C6726':'#9C7630'}"/>
+    </radialGradient>
+  </defs>`;
+
+  h += `<circle cx="${cx}" cy="${cy}" r="${rManIn}" fill="url(#discBg)"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rBaguaIn}" fill="none" stroke="${goldSoft}" stroke-width="1.3"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rBaguaIn-2.4}" fill="none" stroke="${goldFine}" stroke-width="0.65"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rTickIn}" fill="none" stroke="${goldFine}" stroke-width="0.85"/>`;
+
+  // 后天八卦（上离下坎）
   const trigrams = [
-    ['坎',[0,1,0]], ['艮',[1,0,0]], ['震',[0,0,1]], ['巽',[1,1,0]],
-    ['离',[1,0,1]], ['坤',[0,0,0]], ['兑',[0,1,1]], ['乾',[1,1,1]]
+    ['离',[1,0,1]], ['坤',[0,0,0]], ['兑',[0,1,1]], ['乾',[1,1,1]],
+    ['坎',[0,1,0]], ['艮',[1,0,0]], ['震',[0,0,1]], ['巽',[1,1,0]]
   ];
-  const barCol = isDark ? '#E5C886' : '#8C692B';
-  const nameCol = isDark ? '#F0DCAA' : '#4A3A1E';
+  const barCol = isDark ? '#E6C884' : '#A67E38';
+  const nameCol = isDark ? '#F2DCAA' : '#533D1B';
   trigrams.forEach(([name, yaos], idx) => {
     const deg = idx * 45;
-    const sRad = (-90 + deg - 22.5) * Math.PI / 180;
-    h += `<line x1="${(cx+rBgIn*Math.cos(sRad)).toFixed(1)}" y1="${(cy+rBgIn*Math.sin(sRad)).toFixed(1)}" x2="${(cx+rManIn*Math.cos(sRad)).toFixed(1)}" y2="${(cy+rManIn*Math.sin(sRad)).toFixed(1)}" stroke="${goldFine}" stroke-width="0.7"/>`;
+    const sep = (-90 + deg - 22.5) * Math.PI / 180;
+    h += `<line x1="${(cx+rBaguaIn*Math.cos(sep)).toFixed(1)}" y1="${(cy+rBaguaIn*Math.sin(sep)).toFixed(1)}" x2="${(cx+rManIn*Math.cos(sep)).toFixed(1)}" y2="${(cy+rManIn*Math.sin(sep)).toFixed(1)}" stroke="${goldFine}" stroke-width="0.75"/>`;
+    for (const k of [-2,-1,1,2]) {
+      const ta = (-90 + deg + 22.5 + k * 5.0) * Math.PI / 180;
+      h += `<line x1="${(cx+(rBaguaIn+4)*Math.cos(ta)).toFixed(1)}" y1="${(cy+(rBaguaIn+4)*Math.sin(ta)).toFixed(1)}" x2="${(cx+(rManIn-4)*Math.cos(ta)).toFixed(1)}" y2="${(cy+(rManIn-4)*Math.sin(ta)).toFixed(1)}" stroke="${gold}" stroke-opacity="0.15" stroke-width="0.6"/>`;
+    }
     let bars = '';
     yaos.forEach((isY, row) => {
-      const y = -(rBgIn + 14.5) + row * 4.7;
-      if (isY) bars += `<rect x="-8.8" y="${y}" width="17.6" height="2.2" rx="1" fill="${barCol}"/>`;
-      else bars += `<rect x="-8.8" y="${y}" width="7" height="2.2" rx="1" fill="${barCol}"/><rect x="1.8" y="${y}" width="7" height="2.2" rx="1" fill="${barCol}"/>`;
+      const y = -(rManIn - 5.2) + row * 5.2;
+      if (isY) bars += `<rect x="-10" y="${y}" width="20" height="2.7" rx="1.1" fill="${barCol}"/>`;
+      else bars += `<rect x="-10" y="${y}" width="7.8" height="2.7" rx="1.1" fill="${barCol}"/><rect x="2.2" y="${y}" width="7.8" height="2.7" rx="1.1" fill="${barCol}"/>`;
     });
-    bars += `<text x="0" y="${-(rManIn - 11)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${nameCol}">${name}</text>`;
+    bars += `<text x="0" y="${-(rBaguaIn + 3.2)}" text-anchor="middle" font-size="11" font-weight="700" fill="${nameCol}">${name}</text>`;
     h += `<g transform="translate(${cx},${cy}) rotate(${deg})">${bars}</g>`;
   });
 
-  // 3. 60 精密刻度 + 十二地支（上北下南·子在 12 点顺时针）
-  for (let i = 0; i < 60; i++) {
-    const maj = i % 5 === 0;
-    const rad = (-90 + i * 6) * Math.PI / 180;
-    const r1 = rBgIn - 1.5, r2 = r1 - (maj ? 6 : 2.8);
-    h += `<line x1="${(cx+r1*Math.cos(rad)).toFixed(1)}" y1="${(cy+r1*Math.sin(rad)).toFixed(1)}" x2="${(cx+r2*Math.cos(rad)).toFixed(1)}" y2="${(cy+r2*Math.sin(rad)).toFixed(1)}" stroke="${maj?goldSoft:goldFine}" stroke-width="${maj?1.1:0.65}" stroke-linecap="round"/>`;
+  // 120 精密刻度
+  for (let i = 0; i < 120; i++) {
+    const maj = i % 10 === 0, med = i % 5 === 0;
+    const rad = (-90 + i * 3) * Math.PI / 180;
+    const r1 = rBaguaIn - 3.2, r2 = r1 - (maj ? 6.8 : (med ? 4.4 : 2.5));
+    h += `<line x1="${(cx+r1*Math.cos(rad)).toFixed(1)}" y1="${(cy+r1*Math.sin(rad)).toFixed(1)}" x2="${(cx+r2*Math.cos(rad)).toFixed(1)}" y2="${(cy+r2*Math.sin(rad)).toFixed(1)}" stroke="${gold}" stroke-opacity="${maj?0.52:(med?0.34:0.18)}" stroke-width="${maj?1.15:(med?0.8:0.55)}" stroke-linecap="round"/>`;
   }
-  const zhiR = (rBgIn - 6 + rZhiIn) / 2;
-  for (let i = 0; i < 12; i++) {
-    const rad = (-90 + i * 30) * Math.PI / 180;
+
+  // 十二地支（上离下坎·午在顶）+ 内侧小五行徽标
+  const zhiR = 84.5, iconR = 67.5;
+  for (let slot = 0; slot < 12; slot++) {
+    const zi = SOUTH_TOP_BRANCHES[slot];
+    const rad = (-90 + slot * 30) * Math.PI / 180;
+    const sep = rad - Math.PI / 12;
+    h += `<line x1="${(cx+(rBead+4)*Math.cos(sep)).toFixed(1)}" y1="${(cy+(rBead+4)*Math.sin(sep)).toFixed(1)}" x2="${(cx+rTickIn*Math.cos(sep)).toFixed(1)}" y2="${(cy+rTickIn*Math.sin(sep)).toFixed(1)}" stroke="${gold}" stroke-opacity="0.17" stroke-width="0.65"/>`;
     const x = cx + zhiR * Math.cos(rad), y = cy + zhiR * Math.sin(rad);
-    const act = i === state.shichenIdx;
-    const z = ZHI[i];
+    const ix = cx + iconR * Math.cos(rad), iy = cy + iconR * Math.sin(rad);
+    const act = zi === activeSc;
+    const z = ZHI[zi];
+    const col = act ? 'var(--accent-red)' : wxColorVar(z.wx);
     if (act) {
-      h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12.5" fill="color-mix(in srgb, var(--accent-red) 14%, transparent)" stroke="var(--accent-red)" stroke-width="1"/>`;
+      h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14.5" fill="color-mix(in srgb, var(--accent-red) 13%, transparent)" stroke="var(--accent-red)" stroke-width="1.15"/>`;
     }
-    h += `<text x="${x.toFixed(1)}" y="${(y+4.5).toFixed(1)}" text-anchor="middle" font-size="${act?14:12.8}" font-weight="700" fill="${act?'var(--accent-red)':wxColorVar(z.wx)}">${z.name}</text>`;
+    h += `<text x="${x.toFixed(1)}" y="${(y+5.8).toFixed(1)}" text-anchor="middle" font-size="${act?17.8:16.8}" font-weight="700" fill="${col}">${z.name}</text>`;
+    h += `<circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="2.6" fill="${col}" fill-opacity="0.86"/>`;
   }
 
-  // 4. 中心太极
-  if (showTaiji) {
-    const tjR = 28;
-    const yangC = isDark ? '#E7CC8D' : '#FAF7F0';
-    const yinC = isDark ? '#1D2028' : '#2B2C32';
-    h += `<circle cx="${cx}" cy="${cy}" r="${tjR+4}" fill="none" stroke="${goldSoft}" stroke-width="0.85"/>`;
-    h += `<circle cx="${cx}" cy="${cy}" r="${tjR}" fill="${yangC}" stroke="${goldSoft}" stroke-width="1"/>`;
-    h += `<path d="M ${cx} ${cy-tjR} A ${tjR} ${tjR} 0 0 1 ${cx} ${cy+tjR} A ${tjR/2} ${tjR/2} 0 0 1 ${cx} ${cy} A ${tjR/2} ${tjR/2} 0 0 0 ${cx} ${cy-tjR} Z" fill="${yinC}"/>`;
-    h += `<circle cx="${cx}" cy="${cy-tjR/2}" r="3.3" fill="${yangC}"/>`;
-    h += `<circle cx="${cx}" cy="${cy+tjR/2}" r="3.3" fill="var(--accent-red)"/>`;
+  // 48 颗立体鎏金珠环
+  h += `<circle cx="${cx}" cy="${cy}" r="${rBead+4}" fill="none" stroke="${goldSoft}" stroke-width="1.25"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rBead-4}" fill="none" stroke="${goldSoft}" stroke-width="1.1"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rBead}" fill="none" stroke="${isDark?'#453618':'#B48F47'}" stroke-width="6.2"/>`;
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    const bx = cx + rBead * Math.cos(a), by = cy + rBead * Math.sin(a);
+    h += `<circle cx="${(bx+0.5).toFixed(1)}" cy="${(by+0.7).toFixed(1)}" r="2.45" fill="rgba(0,0,0,0.30)"/>`;
+    h += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.45" fill="url(#beadG)"/>`;
   }
+
+  // 青玉雕花云纹饰圈
+  h += `<circle cx="${cx}" cy="${cy}" r="${rJade}" fill="url(#jadeBg)"/>`;
+  const cloudR = (rJade + rTaiji) / 2;
+  for (let i = 0; i < 8; i++) {
+    const a1 = i * Math.PI / 4 + 0.14, a2 = (i + 1) * Math.PI / 4 - 0.14;
+    const x1 = cx + cloudR * Math.cos(a1), y1 = cy + cloudR * Math.sin(a1);
+    const x2 = cx + cloudR * Math.cos(a2), y2 = cy + cloudR * Math.sin(a2);
+    h += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${cloudR.toFixed(1)} ${cloudR.toFixed(1)} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${goldBright}" stroke-opacity="0.52" stroke-width="0.9" stroke-linecap="round"/>`;
+    const dx = cx + cloudR * Math.cos(i * Math.PI / 4), dy = cy + cloudR * Math.sin(i * Math.PI / 4);
+    h += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="1.5" fill="${goldBright}" fill-opacity="0.82"/>`;
+  }
+
+  // 中心象牙金 × 青玉浮雕太极
+  h += `<circle cx="${cx}" cy="${cy}" r="${rTaiji+2.2}" fill="none" stroke="${goldBright}" stroke-opacity="0.72" stroke-width="1.2"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rTaiji}" fill="url(#yangBg)"/>`;
+  h += `<path d="M ${cx} ${cy-rTaiji} A ${rTaiji} ${rTaiji} 0 0 1 ${cx} ${cy+rTaiji} A ${rTaiji/2} ${rTaiji/2} 0 0 1 ${cx} ${cy} A ${rTaiji/2} ${rTaiji/2} 0 0 0 ${cx} ${cy-rTaiji} Z" fill="url(#yinBg)"/>`;
+  h += `<circle cx="${cx}" cy="${cy-rTaiji/2}" r="4.2" fill="url(#yangBg)" stroke="${goldBright}" stroke-opacity="0.6" stroke-width="0.7"/>`;
+  h += `<circle cx="${cx}" cy="${cy+rTaiji/2}" r="4.2" fill="url(#yinBg)" stroke="${goldBright}" stroke-opacity="0.65" stroke-width="0.7"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${rTaiji}" fill="none" stroke="${goldBright}" stroke-opacity="0.75" stroke-width="1.0"/>`;
+
   svg.innerHTML = h;
 }
 
-/* 动态星轨流光 + 四象星宿微闪 + 24h 实时缓慢走时指针 */
-function drawAuraAndHand() {
-  const svg = document.getElementById('aura-svg');
-  const isDark = state.appearance.isDark;
-  const showHand = state.castMode === 'time' || state.castMode === 'random';
-  const cx = 163, cy = 163, rOrbit = 154;
-  const gold = isDark ? '#F0D28B' : '#C19645';
-
-  let h = `<defs>
-    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="${gold}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="${gold}" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="${gold}" stop-opacity="0"/>
-    </linearGradient>
-  </defs>`;
-
-  // 旋转流光弧
-  h += `<g class="orbit-arc-group">
-    <path d="M ${cx} ${cy-rOrbit} A ${rOrbit} ${rOrbit} 0 0 1 ${(cx+rOrbit*0.52).toFixed(1)} ${(cy-rOrbit*0.85).toFixed(1)}" fill="none" stroke="url(#arcGrad)" stroke-width="2" stroke-linecap="round"/>
-    <path d="M ${cx} ${cy+rOrbit} A ${rOrbit} ${rOrbit} 0 0 1 ${(cx-rOrbit*0.52).toFixed(1)} ${(cy+rOrbit*0.85).toFixed(1)}" fill="none" stroke="url(#arcGrad)" stroke-width="2" stroke-linecap="round"/>
-  </g>`;
-
-  // 四象外围星座连线与微闪星点
-  const clusters = [
-    [[-2.45,1.00],[-2.28,1.04],[-2.12,1.01]],
-    [[-0.78,1.01],[-0.60,1.05],[-0.42,1.00]],
-    [[0.52,1.00],[0.68,1.05],[0.86,1.01]],
-    [[2.18,1.01],[2.34,1.05],[2.52,1.00]]
-  ];
-  clusters.forEach((pts, gi) => {
-    const coords = pts.map(([a,s]) => [cx + rOrbit*s*Math.cos(a), cy + rOrbit*s*Math.sin(a)]);
-    h += `<polyline points="${coords.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${gold}" stroke-opacity="0.25" stroke-width="0.7"/>`;
-    coords.forEach((p, j) => {
-      const cls = (gi + j) % 2 === 0 ? 'star-twinkle-1' : 'star-twinkle-2';
-      h += `<circle class="${cls}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="${gold}" fill-opacity="0.24"/>`;
-      h += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.4" fill="${gold}" fill-opacity="0.88"/>`;
-    });
-  });
-
-  if (showHand) {
-    h += `<g id="shichen-hand-group" transform="rotate(0 ${cx} ${cy})">
-      <line x1="${cx}" y1="${cy+16}" x2="${cx}" y2="${cy-94}" stroke="${isDark?'#F3D592':'#B5822E'}" stroke-width="2.3" stroke-linecap="round"/>
-      <circle class="star-twinkle-1" cx="${cx}" cy="${cy-94}" r="7.5" fill="var(--accent-red)" fill-opacity="0.25"/>
-      <circle cx="${cx}" cy="${cy-94}" r="3.2" fill="var(--accent-red)"/>
-      <circle cx="${cx}" cy="${cy-94}" r="1.3" fill="#fff"/>
-      <circle cx="${cx}" cy="${cy}" r="5" fill="${isDark?'#F3D592':'#9E7024'}"/>
-      <circle cx="${cx}" cy="${cy}" r="2.1" fill="${isDark?'#171920':'#fff'}"/>
-    </g>`;
-  }
-  svg.innerHTML = h;
-  updateClockHand(new Date());
+/* 3. Canvas 外围星象（逆时针旋转 + 独立三态平滑变形）+ 镂空星光金针 */
+const MORPH_SHAPES = [
+  [[-0.34,0.015],[-0.19,0.055],[-0.06,0.025],[0.06,0.065],[0.20,0.045],[0.34,0.012]],
+  [[-0.30,0.048],[-0.14,0.012],[0.00,0.068],[0.14,0.014],[0.26,0.056],[0.02,0.022]],
+  [[-0.36,0.060],[-0.18,0.020],[0.00,0.048],[0.18,0.020],[0.36,0.060],[0.00,0.010]]
+];
+const MORPH_EDGES = [
+  [[0,1],[1,2],[2,3],[3,4],[4,5],[2,4]],
+  [[0,1],[1,2],[2,3],[3,4],[1,5],[3,5],[2,5]],
+  [[0,1],[1,2],[2,3],[3,4],[1,5],[3,5]]
+];
+function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
+function drawEightStar(ctx, x, y, r, color) {
+  const d = r * 0.56;
+  ctx.strokeStyle = color; ctx.lineWidth = 2.0; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x-r, y); ctx.lineTo(x+r, y);
+  ctx.moveTo(x, y-r); ctx.lineTo(x, y+r);
+  ctx.moveTo(x-d, y-d); ctx.lineTo(x+d, y+d);
+  ctx.moveTo(x-d, y+d); ctx.lineTo(x+d, y-d);
+  ctx.stroke();
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r*0.24, 0, Math.PI*2); ctx.fill();
 }
 
-function updateClockHand(d) {
-  const g = document.getElementById('shichen-hand-group');
-  if (!g) return;
-  const hrs = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
-  const deg = (hrs / 24) * 360; // 00:00=0°(12点子位), 06:00=90°(3点卯位), 12:00=180°(6点午位)
-  g.setAttribute('transform', `rotate(${deg.toFixed(2)} 163 163)`);
+function getHandAngleRad() {
+  if (state.castMode === 'time' && state.customCastTs !== null) {
+    const d = new Date(state.customCastTs);
+    const hrs = d.getHours() + d.getMinutes()/60 + d.getSeconds()/3600;
+    return Math.PI/2 + (hrs/24)*Math.PI*2;
+  }
+  if (state.shichenManual) return Math.PI/2 + (state.shichenIdx/12)*Math.PI*2;
+  const d = new Date();
+  const hrs = d.getHours() + d.getMinutes()/60 + d.getSeconds()/3600;
+  return Math.PI/2 + (hrs/24)*Math.PI*2; // 上离下坎：00:00子=+90°(6点), 12:00午=-90°(12点)
+}
+
+function renderAuraFrame(nowMs) {
+  if (state.view === 'cast') {
+    const cv = document.getElementById('aura-canvas');
+    const ctx = cv.getContext('2d');
+    const W = cv.width, cx = W/2, cy = W/2;
+    ctx.clearRect(0, 0, W, W);
+
+    const isDark = state.appearance.isDark;
+    const phase = (nowMs % 46000) / 46000;
+    const rOrbit = W * 0.462;
+    const goldRGB = isDark ? '242,212,142' : '194,152,72';
+    const brightRGB = isDark ? '255,234,176' : '218,177,92';
+
+    // 最外细光轨
+    ctx.strokeStyle = `rgba(${goldRGB},${isDark?0.14:0.18})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, rOrbit + W*0.025, 0, Math.PI*2); ctx.stroke();
+
+    // 四象外围星象：逆时针运转 + 独立形态平滑演化
+    const ccw = -phase * Math.PI * 2;
+    for (let gi = 0; gi < 4; gi++) {
+      const baseA = ccw + (-Math.PI*0.75 + gi*Math.PI/2);
+      const mc = (phase * 6.0 + gi * 0.73) % 3.0;
+      const sf = Math.floor(mc) % 3, st = (sf + 1) % 3;
+      const rawT = mc - Math.floor(mc);
+      const t = rawT < 0.25 ? 0 : easeInOutCubic((rawT - 0.25) / 0.75);
+
+      const pts = [];
+      for (let k = 0; k < 6; k++) {
+        const [a0, r0] = MORPH_SHAPES[sf][k], [a1, r1] = MORPH_SHAPES[st][k];
+        const ba = 0.012 * Math.sin(phase*Math.PI*12 + gi*1.9 + k*1.3);
+        const br = 0.008 * Math.cos(phase*Math.PI*10 + gi*1.4 + k*1.7);
+        const ang = baseA + a0 + (a1-a0)*t + ba;
+        const rad = rOrbit + W*(r0 + (r1-r0)*t + br);
+        pts.push([cx + rad*Math.cos(ang), cy + rad*Math.sin(ang)]);
+      }
+
+      const drawEdgeSet = (edges, alpha) => {
+        if (alpha <= 0.01) return;
+        ctx.strokeStyle = `rgba(${goldRGB},${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        edges.forEach(([u,v]) => { ctx.moveTo(pts[u][0], pts[u][1]); ctx.lineTo(pts[v][0], pts[v][1]); });
+        ctx.stroke();
+      };
+      drawEdgeSet(MORPH_EDGES[sf], (1-t)*(isDark?0.42:0.45));
+      if (t > 0.01) drawEdgeSet(MORPH_EDGES[st], t*(isDark?0.42:0.45));
+
+      for (let k = 0; k < 6; k++) {
+        const tw = 0.42 + 0.58 * Math.sin(phase*Math.PI*14 + gi*2.1 + k*1.8);
+        if (k === 1 || k === 3) {
+          drawEightStar(ctx, pts[k][0], pts[k][1], W*0.016*(0.8+0.35*tw), `rgba(${brightRGB},${(0.55+0.42*tw).toFixed(2)})`);
+        } else {
+          ctx.fillStyle = `rgba(${goldRGB},${((isDark?0.24:0.20)*tw).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(pts[k][0], pts[k][1], 4.8+tw*2.6, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = `rgba(${brightRGB},${(0.55+0.42*tw).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(pts[k][0], pts[k][1], 2.9, 0, Math.PI*2); ctx.fill();
+        }
+      }
+    }
+
+    // 镂空星光金针
+    const handRad = getHandAngleRad();
+    const handLen = W * 0.265, tailLen = W * 0.045;
+    const tipX = cx + handLen*Math.cos(handRad), tipY = cy + handLen*Math.sin(handRad);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(handRad + Math.PI/2);
+
+    const traceNeedle = () => {
+      ctx.beginPath();
+      ctx.moveTo(-4.8, tailLen); ctx.lineTo(-3.6, -handLen*0.32);
+      ctx.lineTo(-1.4, -handLen); ctx.lineTo(1.4, -handLen);
+      ctx.lineTo(3.6, -handLen*0.32); ctx.lineTo(4.8, tailLen);
+      ctx.closePath();
+    };
+    ctx.save(); ctx.translate(2.4, 3.6); traceNeedle();
+    ctx.fillStyle = `rgba(0,0,0,${isDark?0.44:0.16})`; ctx.fill(); ctx.restore();
+
+    const grad = ctx.createLinearGradient(0, tailLen, 0, -handLen);
+    grad.addColorStop(0, isDark?'#B38838':'#9E7428');
+    grad.addColorStop(0.55, isDark?'#F6DF9E':'#D6AE5A');
+    grad.addColorStop(1, isDark?'#FFF8DF':'#FFEAB8');
+    traceNeedle(); ctx.fillStyle = grad; ctx.fill();
+
+    // 镂空花菱环
+    const oy = -handLen * 0.32;
+    ctx.strokeStyle = isDark ? '#F4D992' : '#C59B49'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.arc(0, oy, 8.8, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = isDark ? '#102428' : '#FAF7F0';
+    ctx.beginPath(); ctx.arc(0, oy, 4.2, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // 针尖星芒与中心轴帽
+    const pulse = 0.65 + 0.35 * Math.sin(phase * Math.PI * 16);
+    ctx.fillStyle = `rgba(${brightRGB},${isDark?0.34:0.28})`;
+    ctx.beginPath(); ctx.arc(tipX, tipY, 17*pulse, 0, Math.PI*2); ctx.fill();
+    drawEightStar(ctx, tipX, tipY, 10.8*pulse, 'rgba(255,255,255,0.92)');
+    ctx.fillStyle = isDark ? '#FF5A52' : '#D9382E';
+    ctx.beginPath(); ctx.arc(tipX, tipY, 4.8, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(tipX, tipY, 2.2, 0, Math.PI*2); ctx.fill();
+
+    const capG = ctx.createRadialGradient(cx-3, cy-3, 1, cx, cy, 13);
+    capG.addColorStop(0, '#FFF7DB'); capG.addColorStop(0.55, isDark?'#F6DF9E':'#D8B268'); capG.addColorStop(1, '#8F6924');
+    ctx.fillStyle = capG; ctx.beginPath(); ctx.arc(cx, cy, 12.8, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = isDark ? '#0E2126' : '#FFFDF8';
+    ctx.beginPath(); ctx.arc(cx, cy, 4.8, 0, Math.PI*2); ctx.fill();
+  }
+  requestAnimationFrame(renderAuraFrame);
 }
 
 /* Engine */
@@ -951,7 +1232,7 @@ function calcBagua(pan) {
   return [['天宫观象', mk([r,t,d])], ['地宫观象', mk([t,d,r])], ['人宫观象', mk([t,r,d])]];
 }
 
-/* Navigation & Cast */
+/* Navigation & Mode Tray */
 function openView(id) {
   if (id === 'archive' || id === 'settings') state.prevView = state.view;
   state.view = id;
@@ -964,50 +1245,87 @@ function goBackFromSub() { openView(state.prevView === 'pan' && state.session ? 
 
 function setCastMode(mode) {
   state.castMode = mode;
-  document.querySelectorAll('#cast-mode-seg button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-
-  const isDirect = mode === 'direct';
-  document.getElementById('compass-area').style.display = isDirect ? 'none' : 'flex';
-  document.getElementById('direct-pan-box').style.display = isDirect ? 'block' : 'none';
-  document.getElementById('manual-core').style.display = mode === 'manual' ? 'flex' : 'none';
-  document.getElementById('time-readout-wrap').style.display = mode === 'time' ? 'block' : 'none';
-  document.getElementById('crown-cast-btn').textContent = mode === 'random' ? '随机' : (isDirect ? '排盘' : '起卦');
-
-  drawCompass();
-  drawAuraAndHand();
-  renderDirectSlots();
-  updateCastLabels();
+  const btns = [...document.querySelectorAll('#cast-mode-seg button')];
+  let idx = 0;
+  btns.forEach((b, i) => {
+    const act = b.dataset.mode === mode;
+    b.classList.toggle('active', act);
+    if (act) idx = i;
+  });
+  document.getElementById('cast-seg-slider').style.transform = `translateX(${idx * 100}%)`;
+  document.getElementById('crown-cast-btn').textContent = mode === 'random' ? '随机' : (mode === 'direct' ? '排盘' : '起卦');
+  drawStaticCore();
+  renderModeTray();
+  if (mode === 'direct') openDirectPanSheet();
 }
 
-function renderDirectSlots() {
-  const grid = document.getElementById('direct-slots-grid');
-  if (!grid) return;
-  const slots = [
-    ['天宫', state.directTian, 'directTian', false],
-    ['地宫', state.directDi, 'directDi', false],
-    ['人宫', state.directRen, 'directRen', true],
-    ['用宫', state.shichenIdx, 'shichenIdx', false]
-  ];
-  grid.innerHTML = slots.map(([lb, zi, field, isRen]) => {
-    const z = ZHI[zi];
-    return `<div class="direct-slot ${isRen?'ren':''}" onclick="openBranchPicker('${lb}','${field}')">
-      <div style="font-size:12px;font-weight:600;color:${isRen?'var(--accent-red)':'var(--text-secondary)'}">${lb}</div>
-      <div class="branch-glyph" style="font-size:30px;color:${wxColorVar(z.wx)}">${z.name}<span class="wx-mini-badge" style="right:-11px;">${wxIconSvg(z.wx,12)}</span></div>
-      <div style="font-size:11.5px;font-weight:600;">${z.star}</div>
-    </div>`;
-  }).join('');
+function computeTimeNumbers(d, sc) {
+  if (state.useLunar) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric' }).formatToParts(d);
+      const lm = parseInt(parts.find(p => p.type === 'month')?.value || '1', 10) || (d.getMonth()+1);
+      const ld = parseInt(parts.find(p => p.type === 'day')?.value || '1', 10) || d.getDate();
+      return [lm, ld, sc + 1];
+    } catch {}
+  }
+  return [d.getHours()||24, d.getMinutes()||60, d.getSeconds()||60];
 }
 
-function updateCastLabels() {
-  const t = state.title || '点击填问事';
-  const s = ZHI[state.shichenIdx].name + '时';
-  document.getElementById('cast-title-label').textContent = t;
-  document.getElementById('cast-shichen-label').textContent = s;
-  document.getElementById('manual-nums-display').textContent = state.nums.join('·');
-  const dt = document.getElementById('direct-title-box');
-  if (dt) {
-    dt.textContent = state.title || '点击填问事标题（选填）';
-    dt.style.color = state.title ? 'var(--text-primary)' : 'var(--text-muted)';
+function renderModeTray() {
+  const tray = document.getElementById('mode-tray');
+  if (!tray) return;
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const titleLabel = state.title || '所问何事';
+  const scIdx = getEffectiveShichen();
+  const zhiName = ZHI[scIdx].name;
+
+  if (state.castMode === 'manual') {
+    const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    tray.innerHTML = `
+      <div class="num-tiles" onclick="openNumbersSheet()">
+        <div class="num-tile">${state.nums[0]}</div>
+        <span style="font-weight:700;color:var(--gold);">·</span>
+        <div class="num-tile">${state.nums[1]}</div>
+        <span style="font-weight:700;color:var(--gold);">·</span>
+        <div class="num-tile">${state.nums[2]}</div>
+      </div>
+      <div class="tray-pills">
+        <span class="tray-pill" onclick="openTitleDialog(false)">${titleLabel}</span>
+        <span class="tray-pill accent" onclick="openShichenSheet()">${state.shichenManual ? zhiName+'时（手动）' : zhiName+'时 · '+hm} ▾</span>
+      </div>`;
+  } else if (state.castMode === 'time') {
+    const dt = state.customCastTs !== null ? new Date(state.customCastTs) : now;
+    const display = state.useLunar
+      ? `农历 ${computeTimeNumbers(dt, scIdx).join(' · ')}`
+      : `${pad(dt.getHours())} : ${pad(dt.getMinutes())} : ${pad(dt.getSeconds())}`;
+    const customLabel = state.customCastTs === null
+      ? '选过去时间 ▾'
+      : `${dt.getMonth()+1}/${dt.getDate()} ${pad(dt.getHours())}:${pad(dt.getMinutes())} ▾`;
+    tray.innerHTML = `
+      <div id="time-readout" class="time-readout" onclick="openPastTimeSheet()">${display}</div>
+      <div class="tray-pills">
+        <span class="tray-pill" onclick="openTitleDialog(false)">${titleLabel}</span>
+        <span class="tray-pill ${state.customCastTs!==null?'accent':''}" onclick="openPastTimeSheet()">${customLabel}</span>
+        <span class="tray-pill" onclick="state.useLunar=!state.useLunar;renderModeTray();">${state.useLunar?'农历':'公历'}</span>
+      </div>`;
+  } else if (state.castMode === 'random') {
+    tray.innerHTML = `
+      <div style="font-size:12.5px;color:var(--text-secondary);">静心默念所问之事，轻触随机起卦</div>
+      <div class="tray-pills">
+        <span class="tray-pill" onclick="openTitleDialog(false)">${titleLabel}</span>
+        <span class="tray-pill accent" onclick="openShichenSheet()">${zhiName}时 ▾</span>
+      </div>`;
+  } else {
+    const s = v => v === null ? '未选' : ZHI[v].name;
+    tray.innerHTML = `
+      <div style="font-size:14px;font-weight:600;cursor:pointer;" onclick="openDirectPanSheet()">
+        天 ${s(state.directTian)} · 地 ${s(state.directDi)} · 人 ${s(state.directRen)} · 用 ${ZHI[state.shichenIdx].name}
+      </div>
+      <div class="tray-pills">
+        <span class="tray-pill" onclick="openTitleDialog(false)">${titleLabel}</span>
+        <span class="tray-pill accent" onclick="openDirectPanSheet()">重新点选四宫</span>
+      </div>`;
   }
 }
 
@@ -1016,34 +1334,43 @@ function handleCast() {
   const now = new Date();
   state.recordId = null;
   state.verdict = '';
-  state.castTs = now.getTime();
 
   if (state.castMode === 'direct') {
-    state.session = castManualSession(state.directTian, state.directDi, state.directRen, state.shichenIdx);
-    document.getElementById('pan-note-input').value = '';
-    openView('pan');
+    if (state.directTian !== null && state.directDi !== null && state.directRen !== null) {
+      state.castTs = now.getTime();
+      state.session = castManualSession(state.directTian, state.directDi, state.directRen, state.shichenIdx);
+      document.getElementById('pan-note-input').value = '';
+      openView('pan');
+    } else {
+      openDirectPanSheet();
+    }
     return;
   }
   if (state.castMode === 'random') {
     state.spinning = true;
     const pick = () => 1 + Math.floor(Math.random() * 12);
     const finalNums = [pick(), pick(), pick()];
-    const svg = document.getElementById('compass-svg');
+    const svg = document.getElementById('core-svg');
     state.dialDeg += 720;
-    svg.style.transition = 'transform 0.85s cubic-bezier(0.18, 0.88, 0.24, 1)';
+    svg.style.transition = 'transform 0.88s cubic-bezier(0.18, 0.88, 0.24, 1)';
     svg.style.transform = `rotate(${state.dialDeg}deg)`;
     setTimeout(() => {
       state.spinning = false;
+      state.castTs = Date.now();
       state.session = castSession(finalNums[0], finalNums[1], finalNums[2], state.shichenIdx);
       document.getElementById('pan-note-input').value = '';
       openView('pan');
-    }, 880);
+    }, 900);
     return;
   }
   if (state.castMode === 'time') {
-    const sc = state.shichenManual ? state.shichenIdx : getShichenIdx(now);
-    state.session = castSession(now.getHours()||24, now.getMinutes()||60, now.getSeconds()||60, sc);
+    const dt = state.customCastTs !== null ? new Date(state.customCastTs) : now;
+    const sc = state.customCastTs !== null ? getShichenIdx(dt) : (state.shichenManual ? state.shichenIdx : getShichenIdx(dt));
+    const nums = computeTimeNumbers(dt, sc);
+    state.castTs = dt.getTime();
+    state.session = castSession(nums[0], nums[1], nums[2], sc);
   } else {
+    state.castTs = now.getTime();
     state.session = castSession(state.nums[0], state.nums[1], state.nums[2], state.shichenIdx);
   }
   document.getElementById('pan-note-input').value = '';
@@ -1055,12 +1382,10 @@ function setLiuqin(v) {
   state.showLiuqin = v;
   document.getElementById('btn-ss').classList.toggle('active', !v);
   document.getElementById('btn-lq').classList.toggle('active', v);
+  document.getElementById('lq-seg-slider').style.transform = `translateX(${v ? 100 : 0}%)`;
   renderPan();
 }
-function toggleVerdict(v) {
-  state.verdict = state.verdict === v ? '' : v;
-  renderVerdictChips();
-}
+function toggleVerdict(v) { state.verdict = state.verdict === v ? '' : v; renderVerdictChips(); }
 function renderVerdictChips() {
   document.getElementById('v-wait').className = 'v-chip' + (state.verdict==='待验证'?' sel-wait':'');
   document.getElementById('v-ok').className = 'v-chip' + (state.verdict==='准'?' sel-ok':'');
@@ -1095,14 +1420,33 @@ function renderPan() {
   const s = state.session; if (!s) return;
   const pan = s.turned || s.base;
   const isTurned = !!s.turned;
-  const titleInput = document.getElementById('pan-title-input');
-  if (document.activeElement !== titleInput) titleInput.value = state.title || '未命名问事';
-  document.getElementById('pan-ganzhi').textContent = formatDateGanZhi(state.castTs);
-  document.getElementById('pan-badges').innerHTML =
-    `<span class="mini-badge">${s.isManualPan ? '手动排盘' : `数 ${s.n1}·${s.n2}·${s.n3}`}</span>` +
-    `<span class="mini-badge">${ZHI[pan.yongIdx].name}时</span>` +
-    (s.hasZero ? `<span class="mini-badge alert">含0空亡</span>` : '') +
-    (s.hasFuyin ? `<span class="mini-badge alert">伏吟</span>` : '');
+
+  document.getElementById('pan-date-line').textContent = formatHeaderDate(state.castTs);
+  document.getElementById('lq-seg-slider').style.transform = `translateX(${state.showLiuqin ? 100 : 0}%)`;
+
+  // 紧凑竖排四柱干支 + 纳音（无旬空）
+  const fp = getFourPillars(state.castTs);
+  document.getElementById('pan-four-pillars').innerHTML = fp.map(p => `
+    <div class="fp-col">
+      <div class="fp-gz">
+        <span style="color:${wxColorVar(p.ganWx)}">${p.gan}</span>
+        <span style="color:${wxColorVar(p.zhiWx)}">${p.zhi}</span>
+      </div>
+      <div class="fp-ny">${p.nayin.split('').map(ch=>`<span>${ch}</span>`).join('')}</div>
+    </div>`).join('');
+
+  document.getElementById('pan-fp-meta').innerHTML = `
+    <span class="mini-badge">${s.isManualPan ? '手动排盘' : `报数 ${s.n1}·${s.n2}·${s.n3}`}</span>
+    <span style="font-size:11px;color:var(--text-muted);">
+      ${ZHI[pan.yongIdx].name}时起卦
+      ${s.hasZero ? '<strong style="color:var(--accent-red);margin-left:3px;">空</strong>' : ''}
+      ${s.hasFuyin ? '<strong style="color:var(--accent-red);margin-left:3px;">伏吟</strong>' : ''}
+    </span>`;
+
+  const qEl = document.getElementById('pan-question-display');
+  const hasTitle = state.title && state.title !== '未命名问事';
+  qEl.textContent = hasTitle ? state.title : '所问何事';
+  qEl.classList.toggle('placeholder', !hasTitle);
 
   document.getElementById('pan-dot').style.background = isTurned ? 'var(--accent-red)' : 'var(--accent-green)';
   document.getElementById('pan-status-text').textContent = isTurned ? pan.actionLabel : '原卦 · 视角：人宫';
@@ -1179,7 +1523,7 @@ function renderPan() {
 function copyPanText() {
   const s = state.session; if (!s) return;
   const pan = s.turned || s.base;
-  const title = (document.getElementById('pan-title-input').value || '').trim() || '未命名问事';
+  const title = state.title || '未命名问事';
   const role = (zi, isRen=false) => isRen ? '人宫' : (state.showLiuqin ? getLiuqin(getShishen(pan.renIdx, zi)) : getShishen(pan.renIdx, zi));
   const [t,d,r,y] = [ZHI[pan.tianIdx], ZHI[pan.diIdx], ZHI[pan.renIdx], ZHI[pan.yongIdx]];
   const rels = analyzeRelations(pan);
@@ -1204,8 +1548,7 @@ function copyPanText() {
 function saveRecord() {
   const s = state.session; if (!s) return;
   const pan = s.turned || s.base;
-  const title = (document.getElementById('pan-title-input').value || '').trim() || '未命名问事';
-  state.title = title;
+  const title = state.title || '未命名问事';
   const rec = {
     id: state.recordId || Date.now(),
     createdAt: state.castTs,
@@ -1219,8 +1562,7 @@ function saveRecord() {
   };
   if (state.recordId) {
     const idx = state.history.findIndex(x => x.id === state.recordId);
-    if (idx >= 0) state.history[idx] = rec;
-    else state.history.unshift(rec);
+    if (idx >= 0) state.history[idx] = rec; else state.history.unshift(rec);
     saveJSON('yzj_history', state.history);
     toast('已更新卦历记录');
   } else {
@@ -1242,6 +1584,7 @@ function renderArchive() {
   document.getElementById('arch-search-wrap').style.display = t===0 ? 'block' : 'none';
   document.getElementById('arch-tab-0').classList.toggle('active', t===0);
   document.getElementById('arch-tab-1').classList.toggle('active', t===1);
+  document.getElementById('arch-seg-slider').style.transform = `translateX(${t * 100}%)`;
   document.getElementById('arch-tab-0').textContent = `卦历 (${state.history.length})`;
 
   const list = document.getElementById('archive-list');
@@ -1342,6 +1685,7 @@ function renderSettings() {
   const ap = state.appearance;
   document.getElementById('theme-light').classList.toggle('active', !ap.isDark);
   document.getElementById('theme-dark').classList.toggle('active', !!ap.isDark);
+  document.getElementById('theme-seg-slider').style.transform = `translateX(${ap.isDark ? 100 : 0}%)`;
   document.getElementById('btn-clear-bg').style.display = (ap.presetId==='custom' && ap.customImg) ? 'inline-flex' : 'none';
   document.getElementById('rng-op').value = Math.round(ap.cardOpacity * 100);
   document.getElementById('rng-blur').value = Math.round(ap.glassBlur);
@@ -1402,9 +1746,17 @@ function clearCustomBg() {
   applyAppearance(); toast('已恢复默认背景');
 }
 
-/* Sheets */
-function openSheet(html) { document.getElementById('sheet-body').innerHTML = html; document.getElementById('sheet-mask').classList.add('open'); }
-function closeSheet() { document.getElementById('sheet-mask').classList.remove('open'); }
+/* Sheets & Centered Modals */
+function openSheet(html, centered = false) {
+  const mask = document.getElementById('sheet-mask');
+  mask.classList.toggle('center', !!centered);
+  document.getElementById('sheet-body').innerHTML = html;
+  mask.classList.add('open');
+}
+function closeSheet() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  document.getElementById('sheet-mask').classList.remove('open');
+}
 function showTextSheet(title, text) {
   openSheet(`<div style="font-size:16.5px;font-weight:700;margin-bottom:10px;">${title}</div>
     <div style="font-size:14px;line-height:1.65;color:var(--text-secondary);white-space:pre-line;">${text}</div>
@@ -1415,48 +1767,161 @@ function showStarDetail(i) {
   showTextSheet(`${z.name} · ${z.star}（${z.jx}）`,
     `核心象意：${ov.desc || z.desc}\n\n类象：${ov.xiang || z.xiang}\n\n双现：${SHUANG[i]}\n三现：${SAN[i]}`);
 }
-function openQuickInput() {
-  const isManual = state.castMode === 'manual';
-  openSheet(`<div style="font-size:16px;font-weight:700;margin-bottom:12px;">${isManual?'输入三数与问事':'填写问事标题'}</div>
-    ${isManual ? `<input id="qi-nums" class="field-input" value="${state.nums.join(' ')}" placeholder="如：3 2 1（空格分隔）" style="font-size:20px;font-weight:600;letter-spacing:3px;margin-bottom:10px;" />` : ''}
-    <input id="qi-title" class="field-input" value="${state.title}" placeholder="问事标题（选填）" />
-    <button class="gbtn primary" style="width:100%;padding:12px;margin-top:16px;" onclick="applyQuickInput()">确 认</button>`);
+
+/* 所问何事居中弹窗（修改确认后彻底关闭，无光标残留） */
+function openTitleDialog(fromPan) {
+  const curVal = (state.title && state.title !== '未命名问事') ? state.title : '';
+  openSheet(`<div style="font-size:16.5px;font-weight:700;margin-bottom:12px;">所问何事</div>
+    <input id="dlg-title-inp" class="field-input" value="${curVal.replace(/"/g,'&quot;')}" placeholder="输入所问之事（如：合作项目进展）"
+      onkeydown="if(event.key==='Enter') applyTitleDialog(${!!fromPan})" />
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;">
+      <button class="gbtn" style="padding:11px;" onclick="closeSheet()">取消</button>
+      <button class="gbtn primary" style="padding:11px;" onclick="applyTitleDialog(${!!fromPan})">确认</button>
+    </div>`, true);
+  setTimeout(() => document.getElementById('dlg-title-inp')?.focus(), 60);
 }
-function applyQuickInput() {
-  const nEl = document.getElementById('qi-nums');
-  if (nEl) {
-    const m = nEl.value.match(/\d+/g);
-    if (m && m.length >= 3) state.nums = [Number(m[0]), Number(m[1]), Number(m[2])];
-  }
-  state.title = document.getElementById('qi-title').value.trim();
-  updateCastLabels(); closeSheet();
+function applyTitleDialog(fromPan) {
+  const v = (document.getElementById('dlg-title-inp')?.value || '').trim();
+  state.title = v;
+  closeSheet();
+  renderModeTray();
+  if (fromPan) renderPan();
 }
-function openBranchPicker(label, field) {
-  const cur = state[field];
-  const showReset = field === 'shichenIdx';
+
+function openNumbersSheet() {
+  openSheet(`<div style="font-size:16px;font-weight:700;margin-bottom:12px;">输入报数三数</div>
+    <input id="qi-nums" class="field-input" value="${state.nums.join(' ')}" placeholder="如：3 2 1（空格分隔）"
+      style="font-size:21px;font-weight:600;letter-spacing:3px;"
+      onkeydown="if(event.key==='Enter') applyNumbersSheet()" />
+    <button class="gbtn primary" style="width:100%;padding:12px;margin-top:16px;" onclick="applyNumbersSheet()">确 认</button>`);
+  setTimeout(() => document.getElementById('qi-nums')?.focus(), 60);
+}
+function applyNumbersSheet() {
+  const m = (document.getElementById('qi-nums')?.value || '').match(/\d+/g);
+  if (m && m.length >= 3) state.nums = [Number(m[0]), Number(m[1]), Number(m[2])];
+  closeSheet(); renderModeTray();
+}
+
+function openShichenSheet() {
+  const cur = state.shichenIdx;
   openSheet(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <span style="width:44px;"></span>
-      <strong style="font-size:16px;">选择${label}地支</strong>
-      ${showReset ? `<span style="font-size:13px;font-weight:600;color:var(--accent-red);cursor:pointer;" onclick="resetCurrentShichen()">当前时</span>` : `<span style="width:44px;"></span>`}
+      <span style="width:54px;"></span>
+      <strong style="font-size:16px;">选择用宫时辰</strong>
+      <span style="font-size:13px;font-weight:600;color:var(--accent-red);cursor:pointer;" onclick="resetCurrentShichen()">恢复实时</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
-      ${ZHI.map(z => `<button class="gbtn ${z.i===cur?'active-state':''}" style="flex-direction:column;gap:2px;padding:8px 0;" onclick="pickBranch('${field}',${z.i})">
-        <span style="display:inline-flex;align-items:center;gap:3px;font-size:15.5px;font-weight:700;color:${z.i===cur?'var(--accent-red)':wxColorVar(z.wx)}">${z.name}${wxIconSvg(z.wx,11)}</span>
-        <span style="font-size:10.5px;color:var(--text-muted);">${z.star}</span>
+      ${ZHI.map(z => `<button class="gbtn ${z.i===cur?'active-state':''}" style="flex-direction:column;gap:2px;padding:8px 0;" onclick="pickShichen(${z.i})">
+        <span style="font-size:15.5px;font-weight:700;color:${z.i===cur?'var(--accent-red)':wxColorVar(z.wx)}">${z.name}时</span>
+        <span style="font-size:10.5px;color:var(--text-muted);">${SHICHEN_RANGES[z.i]}</span>
       </button>`).join('')}
     </div>`);
 }
-function pickBranch(field, idx) {
-  state[field] = idx;
-  if (field === 'shichenIdx') state.shichenManual = true;
-  updateCastLabels(); drawCompass(); renderDirectSlots(); closeSheet();
+function pickShichen(idx) {
+  state.shichenIdx = idx; state.shichenManual = true;
+  drawStaticCore(); renderModeTray(); closeSheet();
 }
 function resetCurrentShichen() {
-  state.shichenManual = false;
-  state.shichenIdx = getShichenIdx(new Date());
-  updateCastLabels(); drawCompass(); renderDirectSlots(); closeSheet();
+  state.shichenManual = false; state.shichenIdx = getShichenIdx(new Date());
+  drawStaticCore(); renderModeTray(); closeSheet();
 }
-function openShichenSheet() { openBranchPicker('用宫时辰', 'shichenIdx'); }
+
+/* 时间起卦：选过去/自定义时间弹窗 */
+function toLocalInputVal(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function openPastTimeSheet() {
+  const curTs = state.customCastTs !== null ? state.customCastTs : Date.now();
+  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span style="font-size:13px;font-weight:600;color:var(--accent-red);cursor:pointer;" onclick="applyPastTime(null)">此刻实时</span>
+      <strong style="font-size:16px;">选择起卦时间</strong>
+      <span style="font-size:14px;font-weight:700;color:var(--accent-red);cursor:pointer;" onclick="applyPastTimeFromInput()">确定</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+      <button class="gbtn" style="font-size:12px;padding:8px 4px;" onclick="applyPastTime(Date.now()-7200000)">2小时前</button>
+      <button class="gbtn" style="font-size:12px;padding:8px 4px;" onclick="applyPastTime(Date.now()-86400000)">昨日此时</button>
+      <button class="gbtn" style="font-size:12px;padding:8px 4px;" onclick="state.useLunar=!state.useLunar;renderModeTray();closeSheet();">${state.useLunar?'切公历':'切农历'}</button>
+    </div>
+    <input id="past-dt-input" type="datetime-local" class="field-input" value="${toLocalInputVal(curTs)}" style="font-size:15.5px;font-weight:600;" />`);
+}
+function applyPastTime(ts) {
+  state.customCastTs = ts;
+  if (ts === null) { state.shichenManual = false; state.shichenIdx = getShichenIdx(new Date()); }
+  drawStaticCore(); renderModeTray(); closeSheet();
+}
+function applyPastTimeFromInput() {
+  const val = document.getElementById('past-dt-input')?.value;
+  if (val) {
+    const parsed = new Date(val).getTime();
+    if (!Number.isNaN(parsed)) state.customCastTs = parsed;
+  }
+  drawStaticCore(); renderModeTray(); closeSheet();
+}
+
+/* 手动排盘弹窗：罗盘常驻运转，纯十二地支无天星名，自动顺延天→地→人→用 */
+function openDirectPanSheet() {
+  state.directActiveSlot = state.directTian === null ? 0 : (state.directDi === null ? 1 : (state.directRen === null ? 2 : 3));
+  renderDirectPanSheetBody();
+}
+function renderDirectPanSheetBody() {
+  const slots = [
+    ['天宫', state.directTian],
+    ['地宫', state.directDi],
+    ['人宫', state.directRen],
+    ['用宫', state.shichenIdx]
+  ];
+  const act = state.directActiveSlot;
+  const canCast = state.directTian !== null && state.directDi !== null && state.directRen !== null;
+  const curVal = slots[act][1];
+  openSheet(`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <span style="font-size:13px;color:var(--text-muted);cursor:pointer;" onclick="clearDirectPan()">清空</span>
+      <strong style="font-size:15.5px;">手动排盘 · 点选${slots[act][0]}</strong>
+      <span style="font-size:14px;font-weight:700;color:${canCast?'var(--accent-red)':'var(--text-muted)'};opacity:${canCast?1:0.45};cursor:pointer;" onclick="finishDirectPan()">排盘</span>
+    </div>
+    <div class="dp-slots">
+      ${slots.map(([lb, zi], i) => {
+        const z = zi !== null ? ZHI[zi] : null;
+        return `<div class="dp-slot ${i===act?'active':''}" onclick="state.directActiveSlot=${i};renderDirectPanSheetBody();">
+          <div style="font-size:11.5px;font-weight:600;color:${i===act?'var(--accent-red)':'var(--text-secondary)'};">${lb}</div>
+          <div style="font-size:22px;font-weight:700;margin-top:4px;color:${z?wxColorVar(z.wx):'var(--text-muted)'};">${z?z.name:'—'}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="dp-grid">
+      ${ZHI.map(z => `<button class="dp-btn ${curVal===z.i?'sel':''}" style="color:${wxColorVar(z.wx)};" onclick="pickDirectBranch(${z.i})">${z.name}</button>`).join('')}
+    </div>`);
+}
+function clearDirectPan() {
+  state.directTian = null; state.directDi = null; state.directRen = null;
+  state.shichenIdx = getShichenIdx(new Date()); state.directActiveSlot = 0;
+  renderModeTray(); renderDirectPanSheetBody();
+}
+function pickDirectBranch(zi) {
+  const act = state.directActiveSlot;
+  if (act === 0) { state.directTian = zi; state.directActiveSlot = 1; }
+  else if (act === 1) { state.directDi = zi; state.directActiveSlot = 2; }
+  else if (act === 2) { state.directRen = zi; state.directActiveSlot = 3; }
+  else {
+    state.shichenIdx = zi; state.shichenManual = true;
+    drawStaticCore(); renderModeTray();
+    if (state.directTian !== null && state.directDi !== null && state.directRen !== null) {
+      renderDirectPanSheetBody();
+      setTimeout(() => finishDirectPan(), 110);
+      return;
+    }
+  }
+  renderModeTray();
+  renderDirectPanSheetBody();
+}
+function finishDirectPan() {
+  if (state.directTian === null || state.directDi === null || state.directRen === null) return;
+  closeSheet();
+  state.recordId = null; state.verdict = ''; state.castTs = Date.now();
+  state.session = castManualSession(state.directTian, state.directDi, state.directRen, state.shichenIdx);
+  document.getElementById('pan-note-input').value = '';
+  openView('pan');
+}
+
 function openShishenSheet() {
   const list = ['正官','七杀','正财','偏财','正印','偏印','食神','伤官','比肩','劫财'];
   openSheet(`<div style="font-size:16px;font-weight:700;text-align:center;margin-bottom:14px;">十星转化</div>
@@ -1471,25 +1936,16 @@ function openEventSheet() {
     </div>`);
 }
 
-/* PWA 实时更新检测与顶部刷新提示 */
-function showUpdateBanner(sw) {
-  state.waitingSw = sw;
-  document.getElementById('update-banner').style.display = 'block';
-}
-function applyPwaUpdate() {
-  if (state.waitingSw) {
-    state.waitingSw.postMessage({ type: 'SKIP_WAITING' });
-  } else {
-    location.reload();
-  }
-}
+/* PWA 实时更新检测 */
+function showUpdateBanner(sw) { state.waitingSw = sw; document.getElementById('update-banner').style.display = 'block'; }
+function applyPwaUpdate() { if (state.waitingSw) state.waitingSw.postMessage({ type: 'SKIP_WAITING' }); else location.reload(); }
 function manualCheckPwaUpdate() {
-  if (!navigator.serviceWorker) { toast('当前已是最新 v2.2.0'); return; }
+  if (!navigator.serviceWorker) { toast('当前已是最新 v2.3.0'); return; }
   navigator.serviceWorker.getRegistration().then(reg => {
-    if (!reg) { toast('当前已是最新 v2.2.0'); return; }
+    if (!reg) { toast('当前已是最新 v2.3.0'); return; }
     reg.update().then(() => {
       if (reg.waiting) showUpdateBanner(reg.waiting);
-      else toast('当前已是最新版本 v2.2.0');
+      else toast('当前已是最新版本 v2.3.0');
     }).catch(() => toast('检测更新失败'));
   });
 }
@@ -1500,37 +1956,41 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const nw = reg.installing;
       if (!nw) return;
       nw.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          showUpdateBanner(nw);
-        }
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(nw);
       });
     });
   }).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
 }
 
-/* 250ms 实时时钟驱动（仅秒变时更新文本和指针，零整页重绘） */
+/* 250ms 实时时钟驱动 */
 setInterval(() => {
   const d = new Date();
   if (d.getSeconds() === state.lastSec) return;
   state.lastSec = d.getSeconds();
-  const pad = n => String(n).padStart(2,'0');
-  const tr = document.getElementById('time-readout');
-  if (tr) tr.textContent = `${pad(d.getHours())} : ${pad(d.getMinutes())} : ${pad(d.getSeconds())}`;
-  updateClockHand(d);
-  if (!state.shichenManual) {
+  if (state.castMode === 'time' && state.customCastTs === null) {
+    const tr = document.getElementById('time-readout');
+    if (tr) {
+      const pad = n => String(n).padStart(2,'0');
+      const sc = getEffectiveShichen();
+      tr.textContent = state.useLunar
+        ? `农历 ${computeTimeNumbers(d, sc).join(' · ')}`
+        : `${pad(d.getHours())} : ${pad(d.getMinutes())} : ${pad(d.getSeconds())}`;
+    }
+  }
+  if (!state.shichenManual && state.customCastTs === null) {
     const sc = getShichenIdx(d);
     if (sc !== state.shichenIdx) {
       state.shichenIdx = sc;
-      updateCastLabels();
-      drawCompass();
-      renderDirectSlots();
+      drawStaticCore();
+      renderModeTray();
     }
   }
 }, 250);
 
 applyAppearance();
 setCastMode('manual');
+requestAnimationFrame(renderAuraFrame);
 </script>
 </body>
 </html>
