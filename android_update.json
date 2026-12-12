@@ -1,14 +1,14 @@
 {
-  "version": "2.3.3",
-  "buildNumber": 11,
-  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk",
+  "version": "2.3.4",
+  "buildNumber": 12,
+  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.4/yizhangjing-v2.3.4-arm64.apk",
   "mirrorUrls": [
-    "https://ghfast.top/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk",
-    "https://gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk",
-    "https://hk.gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk",
-    "https://ghproxy.net/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk"
+    "https://hk.gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.4/yizhangjing-v2.3.4-arm64.apk",
+    "https://gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.4/yizhangjing-v2.3.4-arm64.apk",
+    "https://ghproxy.net/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.4/yizhangjing-v2.3.4-arm64.apk",
+    "https://ghfast.top/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.4/yizhangjing-v2.3.4-arm64.apk"
   ],
-  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.3.3",
-  "changelog": "v2.3.3：升级宋韵青绿山水与鎏金如意祥云动态背景（远山叠嶂、流动山岚云雾、双线卷云缓移与洒金微尘，白底青玉/玄青暗金双态自适应）；优化无字后天八卦爻线居中排版；修复苹果桌面版动态画布与版本号同步。",
-  "updatedAt": "2026-12-12T07:40:47Z"
+  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.3.4",
+  "changelog": "v2.3.4：更新检测升级为多节点并行竞速（1.5秒内秒弹新版并规避旧缓存）；下载通道优先启用高速节点并新增低速自动熔断切源与实时网速显示；云端打包接入 Gradle 缓存大幅提速。",
+  "updatedAt": "2026-12-12T07:55:38Z"
 }
