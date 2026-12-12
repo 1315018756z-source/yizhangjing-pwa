@@ -1,14 +1,14 @@
 {
-  "version": "2.3.2",
-  "buildNumber": 10,
-  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.2/yizhangjing-v2.3.2-arm64.apk",
+  "version": "2.3.3",
+  "buildNumber": 11,
+  "apkUrl": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk",
   "mirrorUrls": [
-    "https://ghfast.top/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.2/yizhangjing-v2.3.2-arm64.apk",
-    "https://gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.2/yizhangjing-v2.3.2-arm64.apk",
-    "https://hk.gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.2/yizhangjing-v2.3.2-arm64.apk",
-    "https://ghproxy.net/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.2/yizhangjing-v2.3.2-arm64.apk"
+    "https://ghfast.top/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk",
+    "https://gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk",
+    "https://hk.gh-proxy.com/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk",
+    "https://ghproxy.net/https://github.com/1315018756z-source/yizhangjing-pwa/releases/download/v2.3.3/yizhangjing-v2.3.3-arm64.apk"
   ],
-  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.3.2",
-  "changelog": "v2.3.2：移除后天八卦圈文字（仅保留居中止卦爻线），新增宋韵青绿远山与鎏金祥云动态背景（云雾与远山缓慢流转，双态自适应），安卓与苹果桌面版同步上线。",
-  "updatedAt": "2026-12-12T07:27:29Z"
+  "releasePage": "https://github.com/1315018756z-source/yizhangjing-pwa/releases/tag/v2.3.3",
+  "changelog": "v2.3.3：升级宋韵青绿山水与鎏金如意祥云动态背景（远山叠嶂、流动山岚云雾、双线卷云缓移与洒金微尘，白底青玉/玄青暗金双态自适应）；优化无字后天八卦爻线居中排版；修复苹果桌面版动态画布与版本号同步。",
+  "updatedAt": "2026-12-12T07:40:47Z"
 }
