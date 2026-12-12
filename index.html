@@ -583,7 +583,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;">
           <div>
             <div style="font-size:13.5px;font-weight:700;">一掌经卜法 iOS 桌面版</div>
-            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.3.3 · 后台静默更新 + 多节点检测</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">当前版本 v2.3.4 · 后台静默更新 + 并行竞速检测</div>
           </div>
           <button class="gbtn" style="padding:7px 12px;font-size:12px;" onclick="manualCheckPwaUpdate()">检查更新</button>
         </div>
@@ -2137,9 +2137,9 @@ function openEventSheet() {
     </div>`);
 }
 
-/* PWA 启动自动弹窗推送更新 + 多节点镜像更新日志兜底 + 后台切回自动检查 */
-const PWA_CURRENT_VER = '2.3.3';
-const PWA_CURRENT_BUILD = 11;
+/* PWA 启动自动弹窗推送更新 + 多节点并行竞速检测 + 后台切回自动检查 */
+const PWA_CURRENT_VER = '2.3.4';
+const PWA_CURRENT_BUILD = 12;
 state.bgAutoCheck = loadJSON('yzj_pwa_bg_check', true);
 state.pwaUpdatePrompted = false;
 state.latestMeta = null;
@@ -2155,32 +2155,38 @@ async function fetchLatestMetaWithMirrors() {
   const repo = '1315018756z-source/yizhangjing-pwa';
   const jsd = ['jsdelivr', 'net'].join('.');
   const rawHost = ['raw', 'githubusercontent', 'com'].join('.');
-  const ghFast = ['ghfast', 'top'].join('.');
   const ghProxy = ['gh-proxy', 'com'].join('.');
+  const hkProxy = ['hk', 'gh-proxy', 'com'].join('.');
   const rawUrl = `${proto}${rawHost}/${repo}/main/android_update.json`;
   const urls = [
     `./android_update.json`,
-    `${proto}testingcf.${jsd}/gh/${repo}@main/android_update.json`,
-    `${proto}cdn.${jsd}/gh/${repo}@main/android_update.json`,
-    `${proto}fastly.${jsd}/gh/${repo}@main/android_update.json`,
-    `${proto}${ghFast}/${rawUrl}`,
-    `${proto}${ghProxy}/${rawUrl}`
+    `${proto}${ghProxy}/${rawUrl}`,
+    `${proto}${hkProxy}/${rawUrl}`,
+    `${proto}fastly.${jsd}/gh/${repo}@main/android_update.json`
   ];
   const ts = Date.now();
-  for (const u of urls) {
+  const tasks = urls.map(async (u) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
     try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
       const resp = await fetch(`${u}?t=${ts}`, { cache: 'no-store', signal: ctrl.signal });
-      clearTimeout(timer);
-      if (!resp.ok) continue;
+      if (!resp.ok) return null;
       const data = await resp.json();
-      if (data && data.version) {
-        state.latestMeta = data;
-        return data;
-      }
-    } catch {}
+      return (data && data.version) ? data : null;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+  const results = await Promise.all(tasks);
+  let best = state.latestMeta;
+  for (const item of results) {
+    if (item && (!best || Number(item.buildNumber || 0) > Number(best.buildNumber || 0))) {
+      best = item;
+    }
   }
+  if (best) state.latestMeta = best;
   return state.latestMeta;
 }
 
